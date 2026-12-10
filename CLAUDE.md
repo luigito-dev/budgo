@@ -38,6 +38,25 @@ Entry = { id, t: 'i'|'o', name, amt, paid, star, note, cat, date, time, due,
 - `occ()` y `projected()`: calculan las fechas de lo que se repite. `nextSheet()`: crea el siguiente período.
 - Botón "atrás" de Android: el `popstate` con `arm()`, solo cuando la app está instalada.
 
-## Cambios pendientes
+## Cambios pendientes (pedidos por Luis el 10 dic 2026)
 
-- (Anotar aquí lo que Luis pida.)
+Hazlos en este orden. Los 4 primeros son solo cambios en `index.html`. Los 2 últimos requieren cambiar la forma en que se fabrica la app (lee la nota de abajo y **explícasela a Luis y pídele permiso antes de empezar**).
+
+1. **Calendario: tocar dos veces un día para añadir.** En Resumen → Calendario, un doble toque en un día abre añadir ingreso o gasto con esa fecha ya puesta (`calHTML()` + `quickAdd()`; pásale la fecha a `QA.d`). El toque sencillo sigue mostrando los movimientos del día.
+2. **Quitar el interruptor "Ya lo recibí / Ya lo pagué"** de la pantalla de editar (`entrySheet()`, `#ep`) y de añadir rápido (`drawQA()`, `#qp`). Luis lo pidió explícitamente. Al quitarlo, conserva el campo `paid` en los datos: se sigue marcando con el menú ⋮ de cada fila y deslizando a la derecha.
+3. **Quitar el teclado calculadora como forma principal de escribir la cantidad.** En añadir rápido (`drawQA()`, `.qkeys`), usar un campo normal con el teclado numérico del teléfono (`inputmode="decimal"`), como en editar. La calculadora queda como **opción**: un botón pequeño que la abre (igual que el botón ±× de `entrySheet()`).
+4. **Quitar la hora** en añadir rápido (`#qt`, `QA.h`) y donde se muestre (`time` en `frowHTML()` / `rowMenu()`). Puedes dejar el campo `time` en los datos viejos, pero no lo pidas ni lo muestres.
+5. **Recordatorios con campanita 🔔**, con el **mismo sistema que la app Mi Organizador Personal** (repo `luigito-dev/mi-organizador-personal`):
+   - un botón 🔔 en cada movimiento (sobre todo gastos con fecha de vencimiento) para escoger cuándo avisar: ver `pickReminders()` en `web/src/ui.js` y el botón `data-qbell` en `web/src/views.js`;
+   - avisos que llegan **aunque la app esté cerrada**, con `@capacitor/local-notifications` (ver `web/src/native.js`: `reschedule()`, `ensurePermission()`, canal `recordatorios2`).
+6. **Añadir un gasto "desde afuera", sin entrar a los menús.** Lo más probable es que Luis se refiera a una **widget en la pantalla de inicio del teléfono**, como la widget "Hoy" de Mi Organizador (`android/app/src/main/java/com/luigito/miorganizador/HoyWidget.java`): escribir la descripción y la cantidad y guardar. **Confírmalo con él antes de hacerlo.** Otra opción más simple sería un campo para escribir rápido dentro de la vista Lista.
+
+### Nota importante para los puntos 5 y 6
+
+Hoy Budgo es una app web publicada en Netlify y "envuelta" como APK con PWABuilder (tipo TWA). **Ese tipo de APK no puede programar avisos con la app cerrada ni tener widgets.** Para hacerlo igual que Mi Organizador hay que fabricar Budgo con **Capacitor**, como ese repo: `capacitor.config.json`, carpeta `android/` y `.github/workflows/android.yml`, que fabrica el APK solo en cada cambio y lo deja en Releases.
+
+Consecuencias que Luis debe saber **antes**:
+
+- Será un APK nuevo, con otra llave de firma, así que no se instala encima del actual: hay que **desinstalar el Budgo actual e instalar el nuevo**.
+- Los datos no pasan solos. Antes de desinstalar, Luis debe ir a **Ajustes → Guardar copia en archivo**, y después, en la app nueva, **Ajustes → Abrir una copia guardada**.
+- Las actualizaciones serían como en Mi Organizador: la app avisa que hay versión nueva y se instala encima. Netlify puede seguir publicando la versión web.
