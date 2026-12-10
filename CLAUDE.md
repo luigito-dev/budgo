@@ -20,6 +20,7 @@ S = {
   goals: [{ id, name, target, saved, date, color }],
   limits: { [catId]: amount },          // límite por categoría, por período
   layout: 'lista'|'tabla'|'tarjetas', theme, accent, pin (hash), seen, main, sample, ui2,
+  retos: [Reto],                         // retos de ahorro (ver Hecho)
   accounts, transfers                    // ya no se muestran (se quitaron de la interfaz); se conservan en los datos
 }
 Entry = { id, t: 'i'|'o', name, amt, paid, star, note, cat, date, time, due,
@@ -48,6 +49,10 @@ Entry = { id, t: 'i'|'o', name, amt, paid, star, note, cat, date, time, due,
 - Lo pagado se ve solo con una línea roja que tacha el nombre; no lleva ✓.
 - El aviso "Deshacer" es una píldora pequeña y discreta (`.toast`).
 - Columna **Fecha** en cada fila, como Fudget: al tocarla se abre un calendario propio (`datePick()`: mes ‹ ›, año ‹ ›, Lun–Dom, botones Hoy, Borrar y Cerrar) que guarda en `e.date`. El mismo calendario se usa en editar (Fecha y vencimiento) y en añadir rápido.
+
+- Doble toque en la cantidad de una fila: se edita ahí mismo (`amtEdit()`).
+- Mover con el dedo, como en el planificador: mantener presionado ~0.4 s una fila (vista Lista) o un presupuesto (pantalla principal) y arrastrar (`dg`, `dgStart()`, `dgDrop()`).
+- **Retos de ahorro** en Metas, copiados de Mi Organizador (`S.retos`, `CH_READY`, `chValues()`, `retoForm()`, `retoSheet()`): retos listos o uno propio, marcado en círculos, sobres o lista. Reto = `{ id, name, sub, amount, vals: [n], marked: { i: fecha }, start, freq: 'dia'|'semana'|'quin'|'mes', view, cols, color }`.
 
 ## Cambios pendientes
 
