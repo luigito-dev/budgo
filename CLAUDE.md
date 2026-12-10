@@ -45,14 +45,15 @@ Entry = { id, t: 'i'|'o', name, amt, paid, star, note, cat, date, time, due,
 - Añadir rápido usa un campo normal (`#qai`). La calculadora es opcional, con el botón ±× (`QA.kb`).
 - Se quitó la hora.
 - En la vista Lista se escribe la descripción y la cantidad directo abajo (`#qiN`, `#qiA`, `inlineAdd()`). Si solo hay descripción, abre añadir con el nombre ya puesto; si los dos campos están vacíos, abre añadir.
+- Lo pagado se ve solo con una línea roja que tacha el nombre; no lleva ✓.
+- El aviso "Deshacer" es una píldora pequeña y discreta (`.toast`).
+- Columna **Fecha** en cada fila, como Fudget: al tocarla se abre un calendario propio (`datePick()`: mes ‹ ›, año ‹ ›, Lun–Dom, botones Hoy, Borrar y Cerrar) que guarda en `e.date`. El mismo calendario se usa en editar (Fecha y vencimiento) y en añadir rápido.
 
 ## Cambios pendientes
 
 5. **Recordatorios con campanita 🔔**, con el **mismo sistema que la app Mi Organizador Personal** (repo `luigito-dev/mi-organizador-personal`):
    - un botón 🔔 en cada movimiento (sobre todo gastos con fecha de vencimiento) para escoger cuándo avisar: ver `pickReminders()` en `web/src/ui.js` y el botón `data-qbell` en `web/src/views.js`;
    - avisos que llegan **aunque la app esté cerrada**, con `@capacitor/local-notifications` (ver `web/src/native.js`: `reschedule()`, `ensurePermission()`, canal `recordatorios2`).
-6. **Añadir directo en la pantalla del presupuesto, sin abrir ninguna ventana.** Confirmado por Luis: quiere escribir la **descripción** y la **cantidad** ahí mismo, en la vista Lista (`listaHTML()`), sin que se abra la ventana de añadir. Por ejemplo, una fila para escribir arriba de los botones "Añadir ingreso / Añadir gasto" de la barra de abajo (`.fbar`): campo de descripción + campo de cantidad (`inputmode="decimal"`), y al tocar "Añadir ingreso" o "Añadir gasto" se guarda con esos datos y se limpian los campos. Si los campos están vacíos, los botones abren la ventana como hoy. Usa categoría por defecto y la fecha de hoy. **Esto es solo `index.html`, no necesita Capacitor.**
-
 **Para más adelante (Luis dijo que no ahora):** una widget en la pantalla de inicio del teléfono, como la widget "Hoy" de Mi Organizador (`android/app/src/main/java/com/luigito/miorganizador/HoyWidget.java`). Esa sí necesita Capacitor (ver la nota de abajo).
 
 ### Nota importante para el punto 5 (y la widget futura)

@@ -140,7 +140,7 @@ div.cell.nm{font-weight:500;line-height:1.3;padding-top:9px;cursor:text}
 .frow .fm{flex:1;cursor:pointer;padding:4px 0}
 .frow .fn{font-weight:500;font-size:17px;overflow-wrap:anywhere;line-height:1.3}
 .frow.i .fn,.frow.i .famt{color:var(--in)}.frow.o .fn,.frow.o .famt{color:var(--out)}
-.frow.paid .fn{text-decoration:line-through;opacity:.6}
+.frow.paid .fn{text-decoration:line-through;text-decoration-color:var(--out);text-decoration-thickness:2px;opacity:.75}
 .famt{font-family:"Space Grotesk",Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:17px;font-weight:500}
 .frow .more{border-radius:10px;height:44px;width:36px;background:transparent;color:var(--mute);font-size:20px;padding:0}
 .frow{padding:6px 4px 6px 16px;min-height:62px}
@@ -157,7 +157,7 @@ div.cell.nm{font-weight:500;line-height:1.3;padding-top:9px;cursor:text}
 .fsum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:8px 2px 26px;font-size:13px;color:var(--mute)}
 .fsum .l{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px}.fsum .l b{text-align:end;font-weight:500}
 .fsum .r{text-align:end;border-left:1px solid var(--line)}.fsum .r b{display:block;font:600 26px/1.15 "Space Grotesk",sans-serif}
-body.hasbar #app{padding-bottom:320px!important}body.hasbar .toast{bottom:310px}
+body.hasbar #app{padding-bottom:320px!important}body.hasbar .toast{bottom:300px}
 .qin{display:grid;grid-template-columns:minmax(0,1fr) auto 112px;gap:6px;align-items:center;margin-bottom:8px}
 .qin input{min-height:46px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:16px;background:var(--bg)}
 .qin #qiA{text-align:end;font-family:"Space Grotesk",Inter,sans-serif}.qcur{color:var(--mute);font-weight:600}
@@ -320,8 +320,11 @@ nav .fab svg{width:30px;height:30px}
 .subs{border:1px solid var(--line);border-radius:12px;margin-bottom:10px}.subs .row{padding:6px 10px}
 .act{display:flex;gap:8px;flex-wrap:wrap}.act button{flex:1 1 120px}
 .pri{background:var(--blue);color:#fff}.del{background:transparent;color:var(--out)}
-.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#14161a;color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;z-index:30;max-width:92vw}
-.toast[hidden]{display:none}.toast button{background:#2b3350;color:#fff}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:rgba(28,31,40,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;border-radius:999px;padding:4px 4px 4px 16px;display:flex;gap:2px;align-items:center;z-index:30;max-width:min(92vw,400px);font-size:14px;box-shadow:0 10px 24px -12px rgba(0,0,0,.55);animation:tin .2s ease-out}
+.toast #tmsg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
+@keyframes tin{from{opacity:0;transform:translate(-50%,8px)}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.toast[hidden]{display:none}.toast button{background:transparent;color:#9db7ff;min-height:38px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:600;flex:none}.toast button:hover{background:rgba(255,255,255,.08)}
 .wel{position:fixed;inset:0;z-index:40;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px}
 .wel[hidden]{display:none}
 .wel .box{max-width:420px;width:100%}
@@ -336,6 +339,24 @@ nav .fab svg{width:30px;height:30px}
 .wel button{background:rgba(255,255,255,.18);color:#fff}.wel button.go{background:#fff;color:var(--blue)}
 </style>
 <div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<style>
+.dp{position:fixed;inset:0;z-index:50;background:rgba(5,8,20,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.dp[hidden]{display:none}
+.dpb{background:var(--card);border-radius:22px;width:100%;max-width:360px;padding:16px 14px 14px;box-shadow:0 24px 48px -20px rgba(0,0,0,.5);animation:up .18s ease-out}
+.dph{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:8px}
+.dph .grp{display:flex;align-items:center;gap:2px}.dph b{font:600 17px "Space Grotesk",sans-serif;min-width:96px;text-align:center}.dph .yr{min-width:52px}
+.dph button{background:transparent;width:38px;min-height:38px;padding:0;font-size:20px;color:var(--mute);border-radius:50%}
+.dpg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:2px}
+.dpg .w{font-size:12.5px;color:var(--mute);font-weight:600;padding:4px 0 6px}
+.dpg button{min-height:42px;border-radius:50%;background:transparent;font-weight:500;padding:0;font-size:16px;aspect-ratio:1;max-width:44px;margin:0 auto;width:100%}
+.dpg button.td{box-shadow:inset 0 0 0 1.5px var(--mute)}.dpg button.on{background:var(--blue);color:#fff;box-shadow:none}
+.dpa{display:flex;gap:8px;margin-top:12px}.dpa button{min-height:44px;padding:0 16px;background:transparent;border:1.5px solid var(--blue);color:var(--blue)}
+.dpa .sp{flex:1}.dpa .cl{background:var(--blue);color:#fff}
+.fdate{flex:none;align-self:stretch;min-width:62px;border-radius:0;border-left:1px solid var(--line);background:transparent;color:var(--mute);font-size:13px;font-weight:500;padding:0 6px;white-space:nowrap}
+.fdate.set{color:var(--ink)}
+.qdate,.frbtn{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:16px;background:var(--card);text-align:start;font-weight:400}
+</style>
+<div class="dp" id="dp" hidden><div class="dpb" id="dpb" role="dialog" aria-modal="true" aria-label="Escoger fecha"></div></div>
 <div class="toast" id="toast" hidden><span id="tmsg"></span><button id="undo">Deshacer</button></div>
 <style>
 .qa{position:fixed;inset:0;z-index:45;background:var(--bg);overflow:auto;animation:up .18s ease-out}
@@ -636,9 +657,9 @@ function renderBudget(b){
 function frowHTML(e,bid){const isP=e.part&&e.t==='o',sg=e.t==='i'?'+ ':'− ';
  const alert=!e.paid&&e.due&&days(e.due)<=7?dueTag(e):'';
  return`<div class="frow sw ${e.t} ${e.paid?'paid':''}" data-id="${esc(e.id)}" data-b="${esc(bid)}">
- <div class="fm" data-edit="${esc(e.id)}" data-b="${esc(bid)}"><div class="fn">${e.paid?'<span class="pk" aria-label="Pagado">✓</span>':''}${esc(e.name)}</div>
+ <div class="fm" data-edit="${esc(e.id)}" data-b="${esc(bid)}"><div class="fn">${esc(e.name)}${e.paid?'<span class="sr">, pagado</span>':''}</div>
  <div class="meta">${alert}${isP?partInfo(e):''}</div></div>
- ${sorting?mover(e.id,bid):`<span class="famt">${sg}${fmt(eff(e))}</span><button class="more" data-menu="${esc(e.id)}" data-b="${esc(bid)}" aria-label="Opciones de ${esc(e.name)}">⋮</button>`}</div>`}
+ ${sorting?mover(e.id,bid):`<span class="famt">${sg}${fmt(eff(e))}</span><button class="fdate ${e.date||e.due?'set':''}" data-fdate="${esc(e.id)}" data-b="${esc(bid)}" aria-label="Fecha de ${esc(e.name)}">${e.date||e.due?esc(shortDate(e.date||e.due)):'Fecha'}</button><button class="more" data-menu="${esc(e.id)}" data-b="${esc(bid)}" aria-label="Opciones de ${esc(e.name)}">⋮</button>`}</div>`}
 function rowMenu(b,e){const isP=e.part&&e.t==='o';
  open(`<div class="mhead"><b>${esc(e.name)}</b><span class="num ${e.t==='i'?'pos':'neg'}">${e.t==='i'?'+ ':'− '}${fmt(eff(e))}</span></div>
  <p class="sample" style="margin:-6px 0 12px">${esc(cat(e.cat)[1])}${e.date?' · '+esc(shortDate(e.date)):''}${e.due?' · vence '+esc(shortDate(e.due)):''}${e.rep?' · se repite '+esc(REPL[e.rep].toLowerCase()):''}</p>
@@ -755,6 +776,20 @@ function contribSheet(g){
 const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const nowTime=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 let QA=null;
+const WD2=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+function datePick(cur,onPick){const base=cur?pdate(cur):new Date();let y=base.getFullYear(),m=base.getMonth();const dp=$('dp');
+ const draw=()=>{const first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate(),td=today();let cells='';
+  for(let k=0;k<first;k++)cells+='<span></span>';
+  for(let d=1;d<=days;d++){const ds=`${y}-${pad(m+1)}-${pad(d)}`;cells+=`<button type="button" data-d="${ds}" class="${ds===td?'td':''} ${ds===cur?'on':''}">${d}</button>`}
+  $('dpb').innerHTML=`<div class="dph"><div class="grp"><button type="button" data-mv="-1" aria-label="Mes anterior">‹</button><b>${MESES[m]}</b><button type="button" data-mv="1" aria-label="Mes siguiente">›</button></div>
+  <div class="grp"><button type="button" data-yv="-1" aria-label="Año anterior">‹</button><b class="yr">${y}</b><button type="button" data-yv="1" aria-label="Año siguiente">›</button></div></div>
+  <div class="dpg">${WD2.map(w=>`<span class="w">${w}</span>`).join('')}${cells}</div>
+  <div class="dpa"><button type="button" id="dpt">Hoy</button><button type="button" id="dpc">Borrar</button><span class="sp"></span><button type="button" class="cl" id="dpx">Cerrar</button></div>`;
+  $('dpb').querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{m+=+b.dataset.mv;if(m<0){m=11;y--}if(m>11){m=0;y++}draw()});
+  $('dpb').querySelectorAll('[data-yv]').forEach(b=>b.onclick=()=>{y+=+b.dataset.yv;draw()});
+  $('dpb').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{done();onPick(b.dataset.d)});
+  $('dpt').onclick=()=>{done();onPick(td)};$('dpc').onclick=()=>{done();onPick('')};$('dpx').onclick=done};
+ const done=()=>{dp.hidden=true};dp.onclick=e=>{if(e.target===dp)done()};draw();dp.hidden=false}
 function inlineAdd(t){const n=$('qiN'),a=$('qiA'),name=n?n.value.trim():'',raw=a?a.value.trim():'';
  if(!name&&!raw){quickAdd(t,view);return}
  if(!raw){quickAdd(t,view,'',name);return}
@@ -779,7 +814,7 @@ function drawQA(){const k=QA.t;
  <div class="res num" id="qres"></div></div>
  ${QA.kb?`<div class="qkeys">${[['+','7','8','9'],['−','4','5','6'],['×','1','2','3'],['÷','0','.','⌫']].flat().map(x=>`<button data-k="${x}" class="${'+−×÷'.includes(x)?'op':''}" aria-label="${x==='⌫'?'Borrar':x}">${x}</button>`).join('')}<button data-k="=" class="eq" style="grid-column:1/-1">=</button></div>`:''}
  <label class="qf"><span>Descripción (opcional)</span><input id="qn" placeholder="Ej. ${k==='i'?'Salario':'Supermercado'}" autocomplete="off" value="${esc(QA.n||'')}"></label>
- <div class="qrow"><label class="qf"><span>Fecha</span><input type="date" id="qd" value="${QA.d||today()}"></label>
+ <div class="qrow"><div class="qf"><span>Fecha</span><button type="button" class="qdate" id="qdb">${esc(fmtD(QA.d||today()))}</button><input type="hidden" id="qd" value="${QA.d||today()}"></div>
  <label class="qf"><span>¿Se repite?</span><select id="qr">${REPS.map(([v,l])=>`<option value="${v}" ${v===(QA.rep||'')?'selected':''}>${l}</option>`).join('')}</select></label></div>
  ${S.budgets.length>1?`<label class="qf"><span>Presupuesto</span><select id="qb">${S.budgets.map(b=>`<option value="${esc(b.id)}" ${b.id===QA.bid?'selected':''}>${esc(b.name)}</option>`).join('')}</select></label>`:''}
  <button class="qsave" id="qs">Guardar ${k==='i'?'ingreso':'gasto'}</button>`;
@@ -789,6 +824,7 @@ function drawQA(){const k=QA.t;
  $('qain').querySelectorAll('.qkeys [data-k]').forEach(x=>x.onclick=()=>qkey(x.dataset.k));
  $('qcal').onclick=()=>{keep();QA.kb=!QA.kb;drawQA();if(!QA.kb)setTimeout(()=>$('qai').focus(),50)};
  const a=$('qai');a.oninput=()=>{QA.x=a.value;showQ()};a.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();keep();saveQA()}};
+ $('qdb').onclick=()=>datePick($('qd').value,d=>{d=d||today();$('qd').value=d;$('qdb').textContent=fmtD(d)});
  $('qcan').onclick=closeQA;$('qs').onclick=$('qs2').onclick=()=>{keep();saveQA()};
  showQ()}
 function showQ(){const x=($('qai')||{}).value||'',v=calc(x),hasOp=/[+−×÷*/]/.test(x)||/\d-/.test(x);
@@ -810,7 +846,8 @@ document.addEventListener('keydown',e=>{if(!QA||$('qa').hidden)return;if(e.key==
 function move(arr,i,d){const j=i+d;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]]}
 app.addEventListener('click',ev=>{
  if(justSwiped){ev.preventDefault();return}
- const el=ev.target.closest('[data-open],[data-paid],[data-edit],[data-new],[data-sub],[data-up],[data-dn],[data-qa],[data-menu]');if(!el)return;
+ const el=ev.target.closest('[data-open],[data-paid],[data-edit],[data-new],[data-sub],[data-up],[data-dn],[data-qa],[data-menu],[data-fdate]');if(!el)return;
+ if(el.dataset.fdate){const bb=findB(el.dataset.b||view),e=bb&&bb.entries.find(x=>x.id===el.dataset.fdate);if(e)datePick(e.date||e.due,d=>{e.date=d;S.sample=false;save();render()});return}
  if(el.dataset.menu){const bb=findB(el.dataset.b||view),e=bb&&bb.entries.find(x=>x.id===el.dataset.menu);if(e)rowMenu(bb,e);return}
  if(el.dataset.qa){inlineAdd(el.dataset.qa);return}
  const b=findB(el.dataset.b||view);
@@ -899,12 +936,12 @@ function entrySheet(b,e,t){
  <div class="frm">
   <div class="fr" id="fcat" role="button" tabindex="0"><span>Categoría</span><span class="fv" id="fcv">${catV()}</span><span class="chev">›</span></div>
   <div class="qcats catgrid" id="ecs" hidden>${grid()}</div>
-  <label class="fr"><span>Fecha</span><span class="fv" id="edtv">${esc(fmtD(dIni))}</span><input type="date" id="edt" class="ov" value="${esc(dIni)}"></label>
+  <div class="fr" id="fedt" role="button" tabindex="0"><span>Fecha</span><span class="fv" id="edtv">${esc(fmtD(dIni))}</span><span class="chev">›</span><input type="hidden" id="edt" value="${esc(dIni)}"></div>
   <label class="fr"><span>Se repite</span><span class="fv" id="erpv">${esc(REPL[e?.rep||''])}</span><span class="chev">›</span><select id="erp" class="ov">${REPS.map(([v,l])=>`<option value="${v}" ${v===(e?.rep||'')?'selected':''}>${l}</option>`).join('')}</select></label>
  </div>
  <details class="more2"><summary>Más opciones</summary>
   <div class="frm">
-   <label class="fr"><span>Fecha de vencimiento</span><span class="fv" id="edv">${esc(e?.due?fmtD(e.due):'Ninguna')}</span><input type="date" id="ed" class="ov" value="${esc(e?.due)}"></label>
+   <div class="fr" id="fed" role="button" tabindex="0"><span>Fecha de vencimiento</span><span class="fv" id="edv">${esc(e?.due?fmtD(e.due):'Ninguna')}</span><span class="chev">›</span><input type="hidden" id="ed" value="${esc(e?.due)}"></div>
    <label class="fr"><span>Copiar al siguiente período</span><input type="checkbox" id="es" class="tgl" ${e?.star??true?'checked':''}></label>
    <label class="fr" id="pl"><span>Gasto parcial (ir anotando)</span><input type="checkbox" id="pp" class="tgl" ${e?.part?'checked':''}></label>
   </div>
@@ -915,8 +952,8 @@ function entrySheet(b,e,t){
  ${e?'<button type="button" class="linkb" id="ex">Borrar este movimiento</button>':''}</form>`);
  const getAmt=wireAmt('ea');
  $('calcb').onclick=()=>{$('eops').hidden=!$('eops').hidden;$('ea').focus()};
- $('edt').onchange=()=>{$('edtv').textContent=fmtD($('edt').value)};
- $('ed').onchange=()=>{$('edv').textContent=$('ed').value?fmtD($('ed').value):'Ninguna'};
+ $('fedt').onclick=()=>datePick($('edt').value,d=>{$('edt').value=d;$('edtv').textContent=fmtD(d)});
+ $('fed').onclick=()=>datePick($('ed').value,d=>{$('ed').value=d;$('edv').textContent=d?fmtD(d):'Ninguna'});
  $('erp').onchange=()=>{$('erpv').textContent=REPL[$('erp').value]};
  const togCat=()=>{$('ecs').hidden=!$('ecs').hidden};$('fcat').onclick=togCat;$('fcat').onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();togCat()}};
  const wireGrid=()=>$('ecs').querySelectorAll('[data-ec]').forEach(x=>x.onclick=()=>{ecat=x.dataset.ec;$('fcv').innerHTML=catV();$('ecs').innerHTML=grid();wireGrid();$('ecs').hidden=true});wireGrid();
@@ -1053,6 +1090,7 @@ function welcome(i=0){const w=$('wel'),[h,p,art]=SLIDES[i],last=i===SLIDES.lengt
 addEventListener('popstate',()=>{if(!STANDALONE)return;armed=false;
  if(!$('lock').hidden){arm();return}
  if(!$('wel').hidden){$('wel').hidden=true;S.seen=true;save();arm();return}
+ if(!$('dp').hidden){$('dp').hidden=true;arm();return}
  if(QA&&!$('qa').hidden){closeQA();arm();return}
  if(!ov.hidden){close();arm();return}
  if(sorting){sorting=false;render();return}
