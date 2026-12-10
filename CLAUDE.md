@@ -40,7 +40,7 @@ Entry = { id, t: 'i'|'o', name, amt, paid, star, note, cat, date, time, due,
 
 ## Cambios pendientes (pedidos por Luis el 10 dic 2026)
 
-Hazlos en este orden. Los 4 primeros son solo cambios en `index.html`. Los 2 últimos requieren cambiar la forma en que se fabrica la app (lee la nota de abajo y **explícasela a Luis y pídele permiso antes de empezar**).
+Hazlos en este orden. Los puntos 1, 2, 3, 4 y 6 son solo cambios en `index.html`. El punto 5 requiere cambiar la forma en que se fabrica la app (lee la nota de abajo y **explícasela a Luis y pídele permiso antes de empezar**).
 
 1. **Calendario: tocar dos veces un día para añadir.** En Resumen → Calendario, un doble toque en un día abre añadir ingreso o gasto con esa fecha ya puesta (`calHTML()` + `quickAdd()`; pásale la fecha a `QA.d`). El toque sencillo sigue mostrando los movimientos del día.
 2. **Quitar el interruptor "Ya lo recibí / Ya lo pagué"** de la pantalla de editar (`entrySheet()`, `#ep`) y de añadir rápido (`drawQA()`, `#qp`). Luis lo pidió explícitamente. Al quitarlo, conserva el campo `paid` en los datos: se sigue marcando con el menú ⋮ de cada fila y deslizando a la derecha.
@@ -49,9 +49,11 @@ Hazlos en este orden. Los 4 primeros son solo cambios en `index.html`. Los 2 úl
 5. **Recordatorios con campanita 🔔**, con el **mismo sistema que la app Mi Organizador Personal** (repo `luigito-dev/mi-organizador-personal`):
    - un botón 🔔 en cada movimiento (sobre todo gastos con fecha de vencimiento) para escoger cuándo avisar: ver `pickReminders()` en `web/src/ui.js` y el botón `data-qbell` en `web/src/views.js`;
    - avisos que llegan **aunque la app esté cerrada**, con `@capacitor/local-notifications` (ver `web/src/native.js`: `reschedule()`, `ensurePermission()`, canal `recordatorios2`).
-6. **Añadir un gasto "desde afuera", sin entrar a los menús.** Lo más probable es que Luis se refiera a una **widget en la pantalla de inicio del teléfono**, como la widget "Hoy" de Mi Organizador (`android/app/src/main/java/com/luigito/miorganizador/HoyWidget.java`): escribir la descripción y la cantidad y guardar. **Confírmalo con él antes de hacerlo.** Otra opción más simple sería un campo para escribir rápido dentro de la vista Lista.
+6. **Añadir directo en la pantalla del presupuesto, sin abrir ninguna ventana.** Confirmado por Luis: quiere escribir la **descripción** y la **cantidad** ahí mismo, en la vista Lista (`listaHTML()`), sin que se abra la ventana de añadir. Por ejemplo, una fila para escribir arriba de los botones "Añadir ingreso / Añadir gasto" de la barra de abajo (`.fbar`): campo de descripción + campo de cantidad (`inputmode="decimal"`), y al tocar "Añadir ingreso" o "Añadir gasto" se guarda con esos datos y se limpian los campos. Si los campos están vacíos, los botones abren la ventana como hoy. Usa categoría por defecto y la fecha de hoy. **Esto es solo `index.html`, no necesita Capacitor.**
 
-### Nota importante para los puntos 5 y 6
+**Para más adelante (Luis dijo que no ahora):** una widget en la pantalla de inicio del teléfono, como la widget "Hoy" de Mi Organizador (`android/app/src/main/java/com/luigito/miorganizador/HoyWidget.java`). Esa sí necesita Capacitor (ver la nota de abajo).
+
+### Nota importante para el punto 5 (y la widget futura)
 
 Hoy Budgo es una app web publicada en Netlify y "envuelta" como APK con PWABuilder (tipo TWA). **Ese tipo de APK no puede programar avisos con la app cerrada ni tener widgets.** Para hacerlo igual que Mi Organizador hay que fabricar Budgo con **Capacitor**, como ese repo: `capacitor.config.json`, carpeta `android/` y `.github/workflows/android.yml`, que fabrica el APK solo en cada cambio y lo deja en Releases.
 
