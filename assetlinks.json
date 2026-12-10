@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.luismartinez.budgo",
+        "sha256_cert_fingerprints": ["42:46:D7:11:03:59:D6:C5:EA:9E:8E:9F:A5:0C:71:D6:43:0D:61:6A:D7:8B:07:7B:F9:93:F6:94:D7:B4:75:03"]
+      }
+    }]
