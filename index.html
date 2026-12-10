@@ -157,7 +157,10 @@ div.cell.nm{font-weight:500;line-height:1.3;padding-top:9px;cursor:text}
 .fsum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:8px 2px 26px;font-size:13px;color:var(--mute)}
 .fsum .l{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px}.fsum .l b{text-align:end;font-weight:500}
 .fsum .r{text-align:end;border-left:1px solid var(--line)}.fsum .r b{display:block;font:600 26px/1.15 "Space Grotesk",sans-serif}
-body.hasbar #app{padding-bottom:260px!important}body.hasbar .toast{bottom:250px}
+body.hasbar #app{padding-bottom:320px!important}body.hasbar .toast{bottom:310px}
+.qin{display:grid;grid-template-columns:minmax(0,1fr) auto 112px;gap:6px;align-items:center;margin-bottom:8px}
+.qin input{min-height:46px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:16px;background:var(--bg)}
+.qin #qiA{text-align:end;font-family:"Space Grotesk",Inter,sans-serif}.qcur{color:var(--mute);font-weight:600}
 .lchip{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.lchip span{font-size:13px;font-weight:600;padding:4px 10px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
 </style>
 <style>
@@ -351,6 +354,7 @@ nav .fab svg{width:30px;height:30px}
 .qrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .qf{display:block}.qf span{display:block;font-size:13px;color:var(--mute);margin:0 0 3px 4px}
 .qf input,.qf select{width:100%;min-height:46px;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card)}
+.qamt2{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px 4px}
 .qamt{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:8px}
 .qamt .v{flex:1;text-align:end;font:600 clamp(34px,10vw,46px)/1.1 "Space Grotesk",sans-serif;overflow-wrap:anywhere}
 .qamt .v small{display:block;font:500 14px Inter,sans-serif;color:var(--mute);min-height:20px}
@@ -435,7 +439,7 @@ if(!Array.isArray(S.accounts))S.accounts=[{id:'efe',name:'Efectivo',type:'efe',s
 if(!Array.isArray(S.transfers))S.transfers=[];
 if(S.sample)for(const b of S.budgets)if(!b.folder)b.folder='Mensuales';
 fix();
-let lastKey='',armed=false,searchOn=false,showCats=false;
+let lastKey='',armed=false,qiFocus=false,lastTap={},searchOn=false,showCats=false;
 const STANDALONE=(()=>{try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||document.referrer.startsWith('android-app://')}catch(e){return false}})();
 function arm(){if(STANDALONE&&!armed){try{history.pushState({budgo:1},'');armed=true}catch(e){}}}
 let view=null,tab='home',sorting=false,undoSnap=null,tt,focusNext=null,justSwiped=false;
@@ -482,6 +486,7 @@ function render(){
  if(focusNext){const el=app.querySelector(`[data-k="${focusNext}"]`);focusNext=null;if(el){el.focus();el.select&&el.select()}}
  const key=tab+'|'+(b?b.id:'')+'|'+(tab==='res'?ST.v:'');if(key!==lastKey){lastKey=key;app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter')}
  arm();
+ if(qiFocus){qiFocus=false;const f=$('qiN');if(f)f.focus()}
 }
 const mover=(id,bid)=>`<div class="mv"><button data-up="${esc(id)}" data-b="${esc(bid||'')}" aria-label="Subir">▲</button><button data-dn="${esc(id)}" data-b="${esc(bid||'')}" aria-label="Bajar">▼</button></div>`;
 function partInfo(e){const sp=spent(e),left=e.amt-sp,c=cat(e.cat);return`<span class="num">Gastado ${fmt(sp)}</span><span class="num ${left<0?'neg':''}">${left<0?'Te pasaste '+fmt(-left):'Quedan '+fmt(left)}</span>`}
@@ -646,7 +651,7 @@ function listaHTML(b,ents,ft){const t=tot(b);
  const rows=[...ents.filter(e=>e.t==='i'),...ents.filter(e=>e.t==='o')];
  return`${late||soon?`<div class="lchip">${late?`<span class="neg">${late} atrasado${late>1?'s':''}</span>`:''}${soon?`<span class="wrn">${soon} vence${soon>1?'n':''} esta semana</span>`:''}</div>`:'<div style="height:12px"></div>'}
  <div class="fl">${rows.length?rows.map(e=>frowHTML(e,b.id)).join(''):`<div class="empty">${ft?'Nada coincide.':'Toca “Añadir ingreso” o “Añadir gasto” para empezar.'}</div>`}</div>
- ${sorting?'':`<div class="fbar"><div class="in"><div class="fbtns"><button data-qa="i" class="addi">Añadir ingreso</button><button data-qa="o" class="addo">Añadir gasto</button></div>
+ ${sorting?'':`<div class="fbar"><div class="in"><div class="qin"><input id="qiN" placeholder="Descripción" autocomplete="off" enterkeyhint="next" aria-label="Descripción"><span class="qcur">${esc(S.cur)}</span><input id="qiA" inputmode="decimal" placeholder="0.00" autocomplete="off" enterkeyhint="done" aria-label="Cantidad"></div><div class="fbtns"><button data-qa="i" class="addi">Añadir ingreso</button><button data-qa="o" class="addo">Añadir gasto</button></div>
  <div class="fsum"><div class="l"><span>Ingresos</span><b class="num pos">+ ${fmt(t.i)}</b><span>Gastos</span><b class="num neg">− ${fmt(t.o)}</b><span>Pagado</span><b class="num">${fmt(t.paidBal)}</b></div>
  <div class="r">Balance<b class="num ${t.bal<0?'neg':'pos'}">${t.bal<0?'':'+ '}${fmt(t.bal)}</b></div></div></div></div>`}`}
 let ST={t:'o',p:'all',c:'pie',v:'g'};let CAL=null;
@@ -665,7 +670,7 @@ function calHTML(){const n=new Date();if(!CAL)CAL={y:n.getFullYear(),m:n.getMont
  <div class="cal"><div class="calh"><div>Ingresos<b class="num pos">${fmt(ti)}</b></div><div>Gastos<b class="num neg">${fmt(to)}</b></div><div>Total<b class="num ${ti-to<0?'neg':''}">${fmt(ti-to)}</b></div></div>${pti||pto?`<div class="calp">Previsto (se repite): <span class="pos num">+ ${fmt(pti)}</span> · <span class="neg num">− ${fmt(pto)}</span></div>`:''}
  <div class="calg">${WD.map(w=>`<span class="wd">${w}</span>`).join('')}${cells.join('')}</div></div>
  <h2>${esc(shortDate(CAL.sel))} <small>${sel.length+psel.length||''}</small></h2><div class="fl">${sel.length||psel.length?sel.map(([b,e])=>frowHTML(e,b.id)).join('')+psel.map(([b,e])=>projRow(CAL.sel,e)).join(''):'<div class="empty">Nada este día.</div>'}</div>
- <p class="hint">Lo que se ve en gris y cursiva es lo previsto por los movimientos que se repiten.</p>`}
+ <p class="hint">Toca dos veces un día para añadir un gasto o ingreso en esa fecha. Lo que se ve en gris y cursiva es lo previsto por lo que se repite.</p>`}
 function renderRes(){
  const VT=v=>`<div class="stc"><div class="ctg" id="stv"><button data-v="g" class="${v==='g'?'on':''}">Gráficas</button><button data-v="lim" class="${v==='lim'?'on':''}">Límites</button><button data-v="cal" class="${v==='cal'?'on':''}">Calendario</button></div></div>`;
  if(ST.v==='lim'){const b=mainB();app.innerHTML=VT('lim')+(b?`<div class="hb"><button class="chipb" id="mainb">${esc(b.name)} ▾</button></div>${limitsHTML(b)}`:'<div class="list"><div class="empty">Crea un presupuesto primero.</div></div>');
@@ -677,7 +682,7 @@ function renderRes(){
   $('stv').querySelectorAll('button').forEach(x=>x.onclick=()=>{ST.v=x.dataset.v;render()});
   const mv=d=>{CAL.m+=d;if(CAL.m<0){CAL.m=11;CAL.y--}if(CAL.m>11){CAL.m=0;CAL.y++}render()};
   $('cp').onclick=()=>mv(-1);$('cn').onclick=()=>mv(1);$('ctd').onclick=()=>{const n=new Date();CAL={y:n.getFullYear(),m:n.getMonth(),sel:today()};render()};
-  app.querySelectorAll('[data-day]').forEach(x=>x.onclick=()=>{CAL.sel=x.dataset.day;const[y,m]=CAL.sel.split('-').map(Number);CAL.y=y;CAL.m=m-1;render()});return}
+  app.querySelectorAll('[data-day]').forEach(x=>x.onclick=()=>{const dd=x.dataset.day,nw=Date.now();if(lastTap.d===dd&&nw-lastTap.t<450){lastTap={};quickAdd('o',(mainB()||{}).id,dd);return}lastTap={d:dd,t:nw};CAL.sel=dd;const[y,m]=CAL.sel.split('-').map(Number);CAL.y=y;CAL.m=m-1;render()});return}
  const pers=['all',...S.budgets.map(b=>b.id)];if(!pers.includes(ST.p))ST.p='all';
  const pi=pers.indexOf(ST.p),pb=findB(ST.p),ents=pb?pb.entries:S.budgets.flatMap(b=>b.entries);
  const by={};let total=0;for(const e of ents)if(e.t===ST.t){const v=ST.t==='o'?eff(e):e.amt;by[e.cat]=(by[e.cat]||0)+v;total+=v}
@@ -750,54 +755,64 @@ function contribSheet(g){
 const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const nowTime=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 let QA=null;
-function quickAdd(t,bid){
+function inlineAdd(t){const n=$('qiN'),a=$('qiA'),name=n?n.value.trim():'',raw=a?a.value.trim():'';
+ if(!name&&!raw){quickAdd(t,view);return}
+ if(!raw){quickAdd(t,view,'',name);return}
+ const v=calc(raw);if(!isFinite(v)||v<=0){a.classList.add('shake');setTimeout(()=>a.classList.remove('shake'),400);toastMsg('Escribe una cantidad válida');a.focus();return}
+ const b=findB(view);if(!b)return;snap((t==='i'?'Ingreso':'Gasto')+' añadido');
+ b.entries.push({id:uid(),ser:'',rep:'',t,name:name||(t==='i'?'Ingreso':'Gasto'),amt:v,paid:false,star:false,note:'',cat:defCat(t),due:'',part:false,subs:[],date:today(),acc:''});
+ S.sample=false;save();qiFocus=true;render()}
+app.addEventListener('keydown',ev=>{if(ev.target.id==='qiN'&&ev.key==='Enter'){ev.preventDefault();const a=$('qiA');a&&a.focus()}});
+function quickAdd(t,bid,date,name){
  if(!S.budgets.length){const d=new Date();S.budgets.push({id:uid(),name:MESES[d.getMonth()]+' '+d.getFullYear(),entries:[]});save()}
  const b=findB(bid)||findB(view)||S.budgets[0];
- QA={t:t==='x'?'o':(t||'o'),cat:t==='i'?'ing':'com',x:'',bid:b.id,acc:'',from:(S.accounts[0]||{}).id,to:(S.accounts[1]||S.accounts[0]||{}).id};drawQA();$('qa').hidden=false;document.body.style.overflow='hidden'}
+ QA={t:t==='i'?'i':'o',cat:t==='i'?'ing':'com',x:'',bid:b.id,d:date||'',n:name||'',rep:'',kb:false};drawQA();$('qa').hidden=false;document.body.style.overflow='hidden';
+ setTimeout(()=>{const a=$('qai');if(a)a.focus()},120)}
 function closeQA(){$('qa').hidden=true;document.body.style.overflow='';QA=null}
+const QOP=/[+\-−×÷*/]$/;
 function drawQA(){const k=QA.t;
- $('qain').innerHTML=`<div class="qtop"><button id="qcan">Cancelar</button><b>${k==='i'?'Nuevo ingreso':k==='x'?'Transferencia':'Nuevo gasto'}</b><button id="qs2">Guardar</button></div>
+ $('qain').innerHTML=`<div class="qtop"><button id="qcan">Cancelar</button><b>${k==='i'?'Nuevo ingreso':'Nuevo gasto'}</b><button id="qs2">Guardar</button></div>
  <div class="qtabs"><button data-qt="o" class="o ${k==='o'?'on':''}">Gasto</button><button data-qt="i" class="i ${k==='i'?'on':''}">Ingreso</button></div>
- ${k==='x'?`<div class="qrow"><label class="qf"><span>Desde</span><select id="qfr">${S.accounts.map(a=>`<option value="${esc(a.id)}" ${a.id===QA.from?'selected':''}>${esc(a.name)} (${esc(fmt(accBal(a)))})</option>`).join('')}</select></label><label class="qf"><span>Hacia</span><select id="qto">${S.accounts.map(a=>`<option value="${esc(a.id)}" ${a.id===QA.to?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label></div>`:`<div class="qcats">${(QCATS[k]||[]).map(id=>{const c=cat(id);return`<button data-qc="${id}" class="${id===QA.cat?'on':''}"><span class="ic" style="background:${c[2]};color:#fff">${icon(id)}</span>${esc(c[1])}</button>`}).join('')}</div>`}
- <div class="qamt"><div class="v num" id="qv"></div><button id="qbk" aria-label="Borrar último número">⌫</button></div>
- <div class="qkeys">${[['+','7','8','9'],['−','4','5','6'],['×','1','2','3'],['÷','0','.','=']].flat().map(x=>`<button data-k="${x}" class="${'+−×÷'.includes(x)?'op':x==='='?'eq':''}">${x}</button>`).join('')}</div>
- <label class="qf"><span>${k==='x'?'Nota (opcional)':'Descripción (opcional)'}</span><input id="qn" placeholder="Ej. ${k==='i'?'Salario':k==='x'?'Pasé efectivo al banco':'Supermercado'}" autocomplete="off" value="${esc(QA.n||'')}"></label>
- <div class="qrow"><label class="qf"><span>Fecha</span><input type="date" id="qd" value="${QA.d||today()}"></label><label class="qf"><span>Hora</span><input type="time" id="qt" value="${QA.h||nowTime()}"></label></div>
- ${k==='x'?'':`<div class="qrow"><label class="qf"><span>Presupuesto</span><select id="qb">${S.budgets.map(b=>`<option value="${esc(b.id)}" ${b.id===QA.bid?'selected':''}>${esc(b.name)}</option>`).join('')}</select></label>
+ <div class="qcats">${(QCATS[k]||[]).map(id=>{const c=cat(id);return`<button data-qc="${id}" class="${id===QA.cat?'on':''}"><span class="ic" style="background:${c[2]};color:#fff">${icon(id)}</span>${esc(c[1])}</button>`}).join('')}</div>
+ <div class="qamt2"><div class="amtcap">Cantidad</div>
+ <div class="amtbox"><span class="cur">${esc(S.cur)}</span><input id="qai" inputmode="${QA.kb?'none':'decimal'}" autocomplete="off" placeholder="0.00" value="${esc(QA.x)}" aria-label="Cantidad" enterkeyhint="done"><button type="button" class="calc" id="qcal" aria-label="${QA.kb?'Ocultar':'Usar'} calculadora" title="Calculadora">±×</button></div>
+ <div class="res num" id="qres"></div></div>
+ ${QA.kb?`<div class="qkeys">${[['+','7','8','9'],['−','4','5','6'],['×','1','2','3'],['÷','0','.','⌫']].flat().map(x=>`<button data-k="${x}" class="${'+−×÷'.includes(x)?'op':''}" aria-label="${x==='⌫'?'Borrar':x}">${x}</button>`).join('')}<button data-k="=" class="eq" style="grid-column:1/-1">=</button></div>`:''}
+ <label class="qf"><span>Descripción (opcional)</span><input id="qn" placeholder="Ej. ${k==='i'?'Salario':'Supermercado'}" autocomplete="off" value="${esc(QA.n||'')}"></label>
+ <div class="qrow"><label class="qf"><span>Fecha</span><input type="date" id="qd" value="${QA.d||today()}"></label>
  <label class="qf"><span>¿Se repite?</span><select id="qr">${REPS.map(([v,l])=>`<option value="${v}" ${v===(QA.rep||'')?'selected':''}>${l}</option>`).join('')}</select></label></div>
- <div class="tg"><label><input type="checkbox" id="qp" ${QA.p===false?'':'checked'}> ${k==='i'?'Ya lo recibí':'Ya lo pagué'}</label></div>`}
- <button class="qsave" id="qs">Guardar ${k==='i'?'ingreso':k==='x'?'transferencia':'gasto'}</button>`;
- const keep=()=>{const g=id=>$(id)?$(id).value:undefined;QA.n=g('qn');QA.d=g('qd');QA.h=g('qt');if($('qb'))QA.bid=g('qb');if($('qac'))QA.acc=g('qac');if($('qp'))QA.p=$('qp').checked;if($('qr'))QA.rep=g('qr');if($('qfr')){QA.from=g('qfr');QA.to=g('qto')}};
+ ${S.budgets.length>1?`<label class="qf"><span>Presupuesto</span><select id="qb">${S.budgets.map(b=>`<option value="${esc(b.id)}" ${b.id===QA.bid?'selected':''}>${esc(b.name)}</option>`).join('')}</select></label>`:''}
+ <button class="qsave" id="qs">Guardar ${k==='i'?'ingreso':'gasto'}</button>`;
+ const keep=()=>{const g=id=>$(id)?$(id).value:undefined;QA.x=g('qai')||'';QA.n=g('qn');QA.d=g('qd');if($('qb'))QA.bid=g('qb');if($('qr'))QA.rep=g('qr')};
  $('qain').querySelectorAll('[data-qt]').forEach(x=>x.onclick=()=>{keep();QA.t=x.dataset.qt;QA.cat=(QCATS[QA.t]||['otr'])[0];drawQA()});
  $('qain').querySelectorAll('[data-qc]').forEach(x=>x.onclick=()=>{QA.cat=x.dataset.qc;$('qain').querySelectorAll('[data-qc]').forEach(y=>y.classList.toggle('on',y===x))});
  $('qain').querySelectorAll('.qkeys [data-k]').forEach(x=>x.onclick=()=>qkey(x.dataset.k));
- $('qbk').onclick=()=>qkey('⌫');$('qcan').onclick=closeQA;$('qs').onclick=$('qs2').onclick=()=>{keep();saveQA()};
+ $('qcal').onclick=()=>{keep();QA.kb=!QA.kb;drawQA();if(!QA.kb)setTimeout(()=>$('qai').focus(),50)};
+ const a=$('qai');a.oninput=()=>{QA.x=a.value;showQ()};a.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();keep();saveQA()}};
+ $('qcan').onclick=closeQA;$('qs').onclick=$('qs2').onclick=()=>{keep();saveQA()};
  showQ()}
-function showQ(){const x=QA.x,v=calc(x),hasOp=/[+\-*/]/.test(x.replace(/^-/,''));
- $('qv').innerHTML=`<small>${hasOp&&isFinite(v)?'= '+esc(fmt(v)):'&nbsp;'}</small>${x?esc(S.cur)+esc(x.replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−')):esc(S.cur)+'0'}`}
-function qkey(k){let x=QA.x;const ops={'+':'+','−':'-','×':'*','÷':'/'};
+function showQ(){const x=($('qai')||{}).value||'',v=calc(x),hasOp=/[+−×÷*/]/.test(x)||/\d-/.test(x);
+ $('qres').textContent=hasOp&&isFinite(v)?'= '+fmt(v):''}
+function qkey(k){const a=$('qai');let x=a.value;
  if(k==='⌫')x=x.slice(0,-1);
  else if(k==='='){const v=calc(x);if(isFinite(v))x=String(v)}
- else if(ops[k]){if(!x)return;if(/[+\-*/]$/.test(x))x=x.slice(0,-1);x+=ops[k]}
- else if(k==='.'){const last=x.split(/[+\-*/]/).pop();if(last.includes('.'))return;x+=last?'.':'0.'}
- else{const last=x.split(/[+\-*/]/).pop();if(/\.\d\d$/.test(last))return;if(x.length>18)return;x+=k}
- QA.x=x;showQ()}
+ else if('+−×÷'.includes(k)){if(!x)return;if(QOP.test(x))x=x.slice(0,-1);x+=k}
+ else if(k==='.'){const last=x.split(/[+\-−×÷*/]/).pop();if(last.includes('.'))return;x+=last?'.':'0.'}
+ else{const last=x.split(/[+\-−×÷*/]/).pop();if(/\.\d\d$/.test(last))return;if(x.length>18)return;x+=k}
+ a.value=x;QA.x=x;showQ()}
 function saveQA(){const v=calc(QA.x);
- if(!isFinite(v)||v<=0){const q=$('qv');q.parentElement.classList.add('shake');setTimeout(()=>q.parentElement.classList.remove('shake'),400);q.querySelector('small').textContent='Escribe una cantidad';return}
- if(QA.t==='x'){if(!QA.from||QA.from===QA.to){const sm=$('qv').querySelector('small');sm.textContent='Escoge dos cuentas distintas';return}
-  snap('Transferencia guardada');(S.transfers=S.transfers||[]).push({id:uid(),from:QA.from,to:QA.to,amt:v,date:QA.d||today(),time:QA.h||'',note:(QA.n||'').trim()});save();closeQA();render();return}
- const b=findB(QA.bid)||S.budgets[0];snap((QA.t==='i'?'Ingreso':'Gasto')+' guardado en '+b.name);if(QA.acc)S.lastAcc=QA.acc;
- const nid=uid();b.entries.push({id:nid,ser:QA.rep?nid:'',rep:QA.rep||'',t:QA.t,name:(QA.n||'').trim()||cat(QA.cat)[1],amt:v,paid:QA.p!==false,star:false,note:'',cat:QA.cat,due:'',part:false,subs:[],date:QA.d||today(),time:QA.h||'',acc:QA.acc||''});
- S.sample=false;save();closeQA();if(tab==='home'&&view&&view!==b.id){}render()}
+ if(!isFinite(v)||v<=0){const bx=$('qai').closest('.amtbox');bx.classList.add('shake');setTimeout(()=>bx.classList.remove('shake'),400);$('qres').textContent='Escribe una cantidad';$('qai').focus();return}
+ const b=findB(QA.bid)||S.budgets[0];snap((QA.t==='i'?'Ingreso':'Gasto')+' guardado en '+b.name);
+ const nid=uid();b.entries.push({id:nid,ser:QA.rep?nid:'',rep:QA.rep||'',t:QA.t,name:(QA.n||'').trim()||cat(QA.cat)[1],amt:v,paid:false,star:false,note:'',cat:QA.cat,due:'',part:false,subs:[],date:QA.d||today(),acc:''});
+ S.sample=false;save();closeQA();render()}
 $('fab').onclick=()=>quickAdd('o',tab==='home'?view:null);
-document.addEventListener('keydown',e=>{if(!QA||$('qa').hidden)return;if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
- if(/^[0-9.]$/.test(e.key))qkey(e.key);else if(e.key==='Backspace')qkey('⌫');else if(e.key==='Escape')closeQA();else if({'+':1,'-':1,'*':1,'/':1}[e.key])qkey({'+':'+','-':'−','*':'×','/':'÷'}[e.key]);else if(e.key==='Enter')saveQA()});
+document.addEventListener('keydown',e=>{if(!QA||$('qa').hidden)return;if(e.key==='Escape')closeQA()});
 function move(arr,i,d){const j=i+d;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]]}
 app.addEventListener('click',ev=>{
  if(justSwiped){ev.preventDefault();return}
  const el=ev.target.closest('[data-open],[data-paid],[data-edit],[data-new],[data-sub],[data-up],[data-dn],[data-qa],[data-menu]');if(!el)return;
  if(el.dataset.menu){const bb=findB(el.dataset.b||view),e=bb&&bb.entries.find(x=>x.id===el.dataset.menu);if(e)rowMenu(bb,e);return}
- if(el.dataset.qa){quickAdd(el.dataset.qa,view);return}
+ if(el.dataset.qa){inlineAdd(el.dataset.qa);return}
  const b=findB(el.dataset.b||view);
  if(el.dataset.open){if(sorting)return;view=el.dataset.open;S.main=view;save();tab='home';q.value='';searchOn=false;render();scrollTo(0,0)}
  else if(el.dataset.paid){const e=b.entries.find(x=>x.id===el.dataset.paid);e.paid=!e.paid;save();render()}
@@ -886,7 +901,6 @@ function entrySheet(b,e,t){
   <div class="qcats catgrid" id="ecs" hidden>${grid()}</div>
   <label class="fr"><span>Fecha</span><span class="fv" id="edtv">${esc(fmtD(dIni))}</span><input type="date" id="edt" class="ov" value="${esc(dIni)}"></label>
   <label class="fr"><span>Se repite</span><span class="fv" id="erpv">${esc(REPL[e?.rep||''])}</span><span class="chev">›</span><select id="erp" class="ov">${REPS.map(([v,l])=>`<option value="${v}" ${v===(e?.rep||'')?'selected':''}>${l}</option>`).join('')}</select></label>
-  <label class="fr"><span id="epl">${type==='i'?'Ya lo recibí':'Ya lo pagué'}</span><input type="checkbox" id="ep" class="tgl" ${e?.paid?'checked':''}></label>
  </div>
  <details class="more2"><summary>Más opciones</summary>
   <div class="frm">
@@ -913,14 +927,14 @@ function entrySheet(b,e,t){
   $('pz').querySelectorAll('[data-rm]').forEach(x=>x.onclick=()=>{subs=subs.filter(s=>s.id!==x.dataset.rm);drawSubs()})};
  $('pp').onchange=drawSubs;
  sh.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{type=x.dataset.t;sh.querySelectorAll('[data-t]').forEach(y=>y.classList.toggle('on',y===x));
-  if(!QCATS[type].includes(ecat))ecat=defCat(type);$('fcv').innerHTML=catV();$('ecs').innerHTML=grid();wireGrid();$('epl').textContent=type==='i'?'Ya lo recibí':'Ya lo pagué';
+  if(!QCATS[type].includes(ecat))ecat=defCat(type);$('fcv').innerHTML=catV();$('ecs').innerHTML=grid();wireGrid();
   $('en').placeholder='Nombre, ej. '+(type==='i'?'Salario':'Renta');$('eti').textContent=(e?'Editar ':'Nuevo ')+(type==='i'?'ingreso':'gasto');drawSubs()});
  drawSubs();
  $('cx').onclick=close;
  if(e)$('ex').onclick=()=>{snap('Entrada borrada');b.entries=b.entries.filter(x=>x!==e);save();close();render()};
  $('fe').onsubmit=ev=>{ev.preventDefault();const amt=getAmt();if(!isFinite(amt))return;const rp=$('erp').value;
   const part=$('pp').checked&&type==='o';let date=$('edt').value;const due=$('ed').value;if(rp&&!date&&!due)date=today();
-  const d={t:type,name:$('en').value.trim(),amt,note:$('et').value.trim(),paid:$('ep').checked,star:$('es').checked,cat:ecat,date,due,acc:$('eacc').value,rep:rp,part,subs:part?subs:(e?.subs||[])};
+  const d={t:type,name:$('en').value.trim(),amt,note:$('et').value.trim(),paid:e?!!e.paid:false,star:$('es').checked,cat:ecat,date,due,acc:$('eacc').value,rep:rp,part,subs:part?subs:(e?.subs||[])};
   if(e){if(rp&&!e.ser)d.ser=e.id;Object.assign(e,d)}else{const id=uid();b.entries.push({id,ser:rp?id:'',...d})}
   S.sample=false;save();close();render()};
 }
@@ -1027,7 +1041,7 @@ function pinSet(){close();let first=null;
 let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(S.pin&&Date.now()-hiddenAt>60000&&$('lock').hidden)lockNow()});
 const SLIDES=[
  ['Bienvenido a Budgo','Anota lo que entra y lo que sale, y ve al instante cuánto te queda.',`<div><span>Salario</span><b class="num">+$1,250.00</b></div><div><span>Renta</span><span class="num">−$850.00</span></div><div><span>Te queda</span><span class="num">$400.00</span></div>`],
- ['Añade en segundos','Toca el botón + de abajo, escoge la categoría y escribe la cantidad con la calculadora. Listo.',`<div><span>+ Gasto · Comida</span><span class="num">$12.50</span></div><div><span>+ Ingreso · Salario</span><span class="num">$1,250.00</span></div><div><span>Balance</span><span class="num">+ $1,237.50</span></div>`],
+ ['Añade en segundos','Toca el botón + de abajo, escoge la categoría y escribe la cantidad. Listo. Dentro de un presupuesto también puedes escribir directo abajo y tocar Añadir.',`<div><span>+ Gasto · Comida</span><span class="num">$12.50</span></div><div><span>+ Ingreso · Salario</span><span class="num">$1,250.00</span></div><div><span>Balance</span><span class="num">+ $1,237.50</span></div>`],
  ['Todo a la mano','Toca un movimiento para editarlo, o ⋮ para marcarlo pagado o borrarlo. En el menú ⋮ de arriba cambias la vista (Lista, Tabla o Tarjetas), buscas u ordenas.',`<div><span>Concepto</span><span>Cantidad · Balance</span></div><div><span>Luz</span><span class="num">120.00 · $1,130.00</span></div><div><span>+ Nuevo gasto</span><span class="num">0.00</span></div>`],
  ['Desliza para ir más rápido','Desliza una fila hacia la derecha para marcarla pagada, o hacia la izquierda para borrarla (puedes deshacer).',`<div><span>→ Pagado</span><span>✓</span></div><div><span>← Borrar</span><span>Deshacer</span></div><div><span>★ Se repite cada período</span><span></span></div>`],
  ['Controla cada partida','Ponle categoría y fecha de vencimiento. En gastos como la compra, ve anotando cada visita y mira cuánto te queda.',`<div><span>Compra</span><span class="num">Quedan $261.45</span></div><div><span>Luz</span><span>Vence en 2 días</span></div><div><span>Resumen</span><span>Próximos pagos</span></div>`]];

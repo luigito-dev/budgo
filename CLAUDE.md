@@ -38,14 +38,16 @@ Entry = { id, t: 'i'|'o', name, amt, paid, star, note, cat, date, time, due,
 - `occ()` y `projected()`: calculan las fechas de lo que se repite. `nextSheet()`: crea el siguiente período.
 - Botón "atrás" de Android: el `popstate` con `arm()`, solo cuando la app está instalada.
 
-## Cambios pendientes (pedidos por Luis el 10 dic 2026)
+## Hecho (10 dic 2026)
 
-Hazlos en este orden. Los puntos 1, 2, 3, 4 y 6 son solo cambios en `index.html`. El punto 5 requiere cambiar la forma en que se fabrica la app (lee la nota de abajo y **explícasela a Luis y pídele permiso antes de empezar**).
+- Calendario: doble toque en un día abre añadir con esa fecha (`lastTap` en `renderRes()`).
+- Se quitó el interruptor "Ya lo recibí / Ya lo pagué". Lo nuevo entra como no pagado; se marca con ⋮ o deslizando a la derecha.
+- Añadir rápido usa un campo normal (`#qai`). La calculadora es opcional, con el botón ±× (`QA.kb`).
+- Se quitó la hora.
+- En la vista Lista se escribe la descripción y la cantidad directo abajo (`#qiN`, `#qiA`, `inlineAdd()`). Si solo hay descripción, abre añadir con el nombre ya puesto; si los dos campos están vacíos, abre añadir.
 
-1. **Calendario: tocar dos veces un día para añadir.** En Resumen → Calendario, un doble toque en un día abre añadir ingreso o gasto con esa fecha ya puesta (`calHTML()` + `quickAdd()`; pásale la fecha a `QA.d`). El toque sencillo sigue mostrando los movimientos del día.
-2. **Quitar el interruptor "Ya lo recibí / Ya lo pagué"** de la pantalla de editar (`entrySheet()`, `#ep`) y de añadir rápido (`drawQA()`, `#qp`). Luis lo pidió explícitamente. Al quitarlo, conserva el campo `paid` en los datos: se sigue marcando con el menú ⋮ de cada fila y deslizando a la derecha.
-3. **Quitar el teclado calculadora como forma principal de escribir la cantidad.** En añadir rápido (`drawQA()`, `.qkeys`), usar un campo normal con el teclado numérico del teléfono (`inputmode="decimal"`), como en editar. La calculadora queda como **opción**: un botón pequeño que la abre (igual que el botón ±× de `entrySheet()`).
-4. **Quitar la hora** en añadir rápido (`#qt`, `QA.h`) y donde se muestre (`time` en `frowHTML()` / `rowMenu()`). Puedes dejar el campo `time` en los datos viejos, pero no lo pidas ni lo muestres.
+## Cambios pendientes
+
 5. **Recordatorios con campanita 🔔**, con el **mismo sistema que la app Mi Organizador Personal** (repo `luigito-dev/mi-organizador-personal`):
    - un botón 🔔 en cada movimiento (sobre todo gastos con fecha de vencimiento) para escoger cuándo avisar: ver `pickReminders()` en `web/src/ui.js` y el botón `data-qbell` en `web/src/views.js`;
    - avisos que llegan **aunque la app esté cerrada**, con `@capacitor/local-notifications` (ver `web/src/native.js`: `reschedule()`, `ensurePermission()`, canal `recordatorios2`).
