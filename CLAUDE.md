@@ -68,6 +68,7 @@ Entry = { id, t: 'i'|'o', name, amt, paid, star, note, cat, date, time, due,
 - **Gráfica "Gastos por categoría"** como tarjeta verde (`spendCard()`, colores `VIV`; azul para ingresos): dona con el total en el centro y leyenda con %; se usa en Resumen (modo pastel) y en `catBlock`.
 - **Íconos emoji** de categorías (`EMO`) en cuadritos claros (`--tile`). `icon()` usa el emoji si existe; si no, el dibujo SVG de `ICO`.
 - **Botón +**: ya no abre el teclado de números solo; se abre al escoger Gasto/Ingreso o al tocar la cantidad. Teclado menos sensible: se abre con *click* (no al apoyar el dedo) e ignora toques durante 0.35 s después de abrir.
+- Categorías nuevas de gastos: Supermercado (`sup`), Fruta (`fru`), Aperitivo (`ape`), Combustible (`gas`), Factura (`fac`), Deporte (`dep`), Digital (`dig`), cada una con su emoji en `EMO` y traducción.
 - Ojo: la clase `.srow` es de Resumen; las filas de Ajustes usan `.cfgrow`.
 
 ## Cambios pendientes
