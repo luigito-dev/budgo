@@ -34,6 +34,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 @keyframes fin{from{opacity:0}}
 /* Teclado de números */
+.cpk{z-index:80}
+.cplist{max-height:62vh;overflow:auto}
+.cpy{display:inline-block;min-width:44px;font-weight:700}
+.cur,.qcur,.npcur{cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+
 .np{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center}
 .npbg{position:absolute;inset:0;background:rgba(5,8,20,.5);animation:fin .15s ease-out}
 .npbox{position:relative;width:100%;max-width:640px;background:var(--card);color:var(--ink);border-radius:28px 28px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));animation:up .2s ease-out}
@@ -550,6 +555,7 @@ const tm=x=>x.replace(/\b(\d{1,2}) (ene|feb|mar|abr|may|jun|jul|ago|sept|sep|oct
 const T1=x=>{const en=EN[x];if(en===undefined)return tm(x);if(S.lang==='en')return en;const t=(XL[S.lang]||{})[en];return t!=null?t:en};
 const F=(k,...a)=>((TPL[S.lang]||TPL.en)[k]||TPL.en[k]).replace(/\{(\d)\}/g,(m,i)=>a[i]);
 const RULES=[
+ [/^Moneda: (\w{3})$/,(m,c)=>T1('Moneda')+': '+c],
  [/^Faltan (.+)$/,(m,a)=>F('toGo',a)],
  [/^Quedan (.+?) de (.+)$/,(m,a,b)=>F('leftOf',a,b)],
  [/^Quedan (.+)$/,(m,a)=>F('left',a)],
@@ -589,6 +595,7 @@ const RULES=[
  [/^(.+?) borrad[oa]$/,(m,a)=>F('deleted',a)],
  [/^(Enero|Febrero|Marzo|Abril|Mayo|Junio|Julio|Agosto|Septiembre|Octubre|Noviembre|Diciembre)( (\d{4}))?( ▾)?$/,(m,a,_,y,v)=>cap1(new Date(y?+y:2026,MESES_ES.indexOf(a),1).toLocaleDateString(LOC(),y?{month:'long',year:'numeric'}:{month:'long'}))+(v||'')],
  [/^(\w{3}) – (.+) \((.+)\)$/,(m,c,n,s)=>c+' – '+T1(n)+' ('+s+')'],
+ [/^([A-Z]{3}) – ([^()]+)$/,(m,c,n)=>EN[n]!==undefined?c+' – '+T1(n):null],
  [/^(.+) de (\$?[\d.,]+.*)$/,(m,a,b)=>/[\d]/.test(a)?F('of',a,b):null],
  [/^(\d+) días$/,(m,n)=>F('n_días',n)],[/^(\d+) semanas$/,(m,n)=>F('n_semanas',n)],[/^(\d+) meses$/,(m,n)=>F('n_meses',n)],
  [/^\d{1,2} (ene|feb|mar|abr|may|jun|jul|ago|sept|sep|oct|nov|dic)\.?( \d{4})?$/,m=>tm(m)],
@@ -1151,6 +1158,21 @@ function npPrep(t){t.dataset.np='1';t.setAttribute('inputmode','none');t.readOnl
 function npFor(t){numPad({title:npLabel(t),value:t.value.trim(),onOk:v=>{t.value=v;t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}))}})}
 document.addEventListener('pointerdown',ev=>{const t=ev.target.closest&&ev.target.closest(NPSEL);if(!t||NP||t.closest('#np'))return;npPrep(t);ev.preventDefault();npFor(t)},true);
 document.addEventListener('focusin',ev=>{const t=ev.target;if(!t.matches||!t.matches(NPSEL))return;npPrep(t);const v=t.value.trim(),n=v?calc(v):0;setTimeout(()=>t.blur(),0);if(!NP&&!(isFinite(n)&&n>0))npFor(t)},true);
+/* ---- doble toque en el símbolo de moneda ($): cambiar la moneda ---- */
+const CURSEL='.cur,.qcur,.npcur';
+function curPick(){let el=$('cpk');if(!el){el=document.createElement('div');el.id='cpk';el.className='np cpk';document.body.appendChild(el)}
+ const cc=S.curCode||'USD';
+ el.innerHTML=`<div class="npbg" data-cpx></div><div class="npbox" role="dialog" aria-modal="true" aria-label="Moneda">
+ <div class="nphd"><button type="button" class="npback" data-cpx aria-label="Cerrar">${BKSP}</button><b>Moneda</b><span></span></div>
+ <div class="slist cplist">${CURS.map(([c,n,y])=>`<button type="button" class="sopt ${c===cc?'on':''}" data-cc="${c}"><span><b class="cpy">${esc(y)}</b> ${c} – ${esc(n)}</span><span class="sck" aria-hidden="true">✓</span></button>`).join('')}</div></div>`;
+ el.hidden=false;const on=el.querySelector('.sopt.on');if(on)on.scrollIntoView({block:'center'});
+ const shut=()=>{el.hidden=true;el.innerHTML=''};
+ el.querySelectorAll('[data-cpx]').forEach(x=>x.onclick=shut);
+ el.querySelectorAll('[data-cc]').forEach(b=>b.onclick=()=>{const c=CURS.find(x=>x[0]===b.dataset.cc);if(c){S.curCode=c[0];S.cur=c[2];save();
+   document.querySelectorAll(CURSEL).forEach(x=>{if(!x.closest('#app'))x.textContent=c[2]});render();toastMsg('Moneda: '+c[0])}shut()})}
+let curTap={t:0,el:null};
+document.addEventListener('pointerup',ev=>{const t=ev.target.closest&&ev.target.closest(CURSEL);if(!t)return;const now=Date.now();
+ if(curTap.el===t&&now-curTap.t<400){curTap={t:0,el:null};ev.preventDefault();curPick()}else curTap={t:now,el:t}},true);
 /* ---- mover con el dedo, como en el planificador: mantener presionado y arrastrar ---- */
 let dg=null;
 function dgClean(){if(!dg)return;clearTimeout(dg.timer);if(dg.ghost)dg.ghost.remove();if(dg.row)dg.row.classList.remove('dragging');
