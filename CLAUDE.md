@@ -20,7 +20,7 @@ S = {
   goals: [{ id, name, target, saved, date, color }],
   limits: { [catId]: amount },          // límite por categoría, por período
   layout: 'lista'|'tabla'|'tarjetas', theme, accent, pin (hash), seen, main, sample, ui2,
-  lang: 'es'|'en', setup: 1,             // idioma y si ya pasó la pantalla de primera vez
+  lang: 'es'|'en'|'pt'|'fr'|'it'|'de'|'zh'|'ja'|'ko'|'ar', setup: 1,             // idioma y si ya pasó la pantalla de primera vez
   retos: [Reto],                         // retos de ahorro (ver Hecho)
   accounts, transfers                    // ya no se muestran (se quitaron de la interfaz); se conservan en los datos
 }
@@ -58,7 +58,8 @@ Entry = { id, t: 'i'|'o', name, amt, paid, star, note, cat, date, time, due,
 - Reto: botón ✕ en cada tarjeta de reto (Metas) para quitarlo, con confirmación y "Deshacer".
 - **Primera vez** (`setup()`): pantalla para escoger idioma y moneda (se cambian luego en Ajustes → Idioma / Moneda).
 - **Inglés**: el código sigue escrito en español; una capa traduce la pantalla cuando `S.lang==='en'` (diccionario `EN`, reglas `RULES` para textos con números, `i18n()` con un MutationObserver). Al añadir un texto nuevo, agrega su traducción a `EN` (o una regla). Fechas con `LOC()`. Los nombres que escribe el usuario no se tocan (salvo si coinciden con una palabra del diccionario). Un elemento con `data-notr` no se traduce.
-- **Ajustes sencillos** (como el ejemplo de Luis): `settings()` es una lista de filas (`setRow()`, íconos en `IC`); cada fila abre su pantalla con ‹ (`subSheet()`): `setCur`, `setLang`, `setLook`, `setLayout`, `setData`, `setPin`, `setPriv`, `shareApp`, `setWipe` (ahora pide confirmación).
+- **Ajustes sencillos** (como el ejemplo de Luis): `settings()` es una lista de filas (`setRow()`, íconos en `IC`); cada fila abre su pantalla con ‹ (`cfgSheet()`): `setCur`, `setLang`, `setLook`, `setLayout`, `setData`, `setPin`, `setPriv`, `shareApp`, `setWipe` (ahora pide confirmación).
+- **9 idiomas** (11 dic): `LANGS` y `LOCS`. Español es el original; `EN` traduce español→inglés y `XL[lang]` traduce inglés→pt/fr/it/de/zh/ja/ko/ar. Los textos con números usan plantillas `TPL[lang]` con `F(clave,…)`. Fechas y meses salen de `toLocaleDateString(LOC())`. Árabe pone `dir="rtl"`. Al añadir un texto nuevo: ponlo en `EN` y en cada `XL`, o se verá en inglés. Ojo: los nombres de funciones no se pueden repetir (pasó con `subSheet`, que es la del gasto parcial; la de Ajustes es `cfgSheet`).
 
 ## Cambios pendientes
 
