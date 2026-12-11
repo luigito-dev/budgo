@@ -65,6 +65,10 @@ Entry = { id, t: 'i'|'o', name, amt, paid, star, note, cat, date, time, due,
 - **9 idiomas** (11 dic): `LANGS` y `LOCS`. Español es el original; `EN` traduce español→inglés y `XL[lang]` traduce inglés→pt/fr/it/de/zh/ja/ko/ar. Los textos con números usan plantillas `TPL[lang]` con `F(clave,…)`. Fechas y meses salen de `toLocaleDateString(LOC())`. Árabe pone `dir="rtl"`. Al añadir un texto nuevo: ponlo en `EN` y en cada `XL`, o se verá en inglés. Ojo: los nombres de funciones no se pueden repetir (pasó con `subSheet`, que es la del gasto parcial; la de Ajustes es `cfgSheet`).
 - **Teclado de números** (como el ejemplo de Fudget de Luis): al tocar cualquier campo de cantidad (`input[inputmode=decimal]`) sale `numPad()` (overlay `#np`: título, moneda, 1–9, punto, 0, ⌫ y "Confirmar"), en vez del teclado del teléfono. `npFor()` pone el valor en el campo y dispara `input` y `change`, así que todo lo demás funciona igual. Si el campo ya tiene una cantidad, no se abre solo al enfocar; solo al tocarlo. El doble toque en la cantidad (`amtEdit`) también usa el teclado. La calculadora ±× de añadir rápido sigue como opción.
 - **Doble toque en el símbolo de moneda** (`.cur`, `.qcur`, `.npcur`): abre `curPick()` (overlay `#cpk`) para cambiar la moneda de toda la app desde ahí.
+- **Gráfica "Gastos por categoría"** como tarjeta verde (`spendCard()`, colores `VIV`; azul para ingresos): dona con el total en el centro y leyenda con %; se usa en Resumen (modo pastel) y en `catBlock`.
+- **Íconos emoji** de categorías (`EMO`) en cuadritos claros (`--tile`). `icon()` usa el emoji si existe; si no, el dibujo SVG de `ICO`.
+- **Botón +**: ya no abre el teclado de números solo; se abre al escoger Gasto/Ingreso o al tocar la cantidad. Teclado menos sensible: se abre con *click* (no al apoyar el dedo) e ignora toques durante 0.35 s después de abrir.
+- Ojo: la clase `.srow` es de Resumen; las filas de Ajustes usan `.cfgrow`.
 
 ## Cambios pendientes
 
