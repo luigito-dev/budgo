@@ -71,6 +71,7 @@ Entry = { id, t: 'i'|'o', name, amt, paid, star, note, cat, date, time, due,
 - Categorías nuevas de gastos: Supermercado (`sup`), Fruta (`fru`), Aperitivo (`ape`), Combustible (`gas`), Factura (`fac`), Deporte (`dep`), Digital (`dig`), cada una con su emoji en `EMO` y traducción.
 - Barra de abajo (vista Lista): el teclado de números de `#qiA` trae **Guardar ingreso / Guardar gasto** (opción `choices` de `numPad()`), que guardan al instante con `inlineAdd()`. Los botones de abajo dicen "Guardar…" cuando hay algo escrito (`qiLabels()`).
 - **Teclado fijo abajo** (`.np.dock`, como Fudget): no oscurece la pantalla; la clase `html.padopen` esconde el menú y sube la barra de abajo encima del teclado (`--padh`); lo que marcas se ve en el campo; tocar fuera lo cierra sin cambiar. Al escribir texto (teclado del teléfono) la clase `html.kb` esconde el menú y los totales.
+- **Calculadora estilo Fudget** (`.npbox.fud`): una línea fina arriba (título, resultado y cantidad), teclas 7-9 ÷ / 4-6 × / 1-3 − / 0 . +, y abajo Cancelar · C · ⌫ · OK (en la barra de abajo: Cancelar · ⌫ · + Ingreso · − Gasto). Suma con `calc()` (`npVal()`). El doble toque en la moneda se detecta con *click* y la lista ignora toques los primeros 0.45 s (antes el segundo toque escogía una moneda sin querer).
 - Ojo: la clase `.srow` es de Resumen; las filas de Ajustes usan `.cfgrow`.
 
 ## Cambios pendientes
