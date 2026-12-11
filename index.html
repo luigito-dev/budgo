@@ -792,7 +792,7 @@ $('undo').onclick=()=>{if(undoSnap){S=JSON.parse(undoSnap);undoSnap=null;fix();s
 
 function render(){
  const b=tab==='home'?findB(view):null;if((b&&b.id)!==render.lv){render.lv=b&&b.id;bubSel=null}
- document.querySelector('header').classList.toggle('flat',!!b&&layout()==='lista'&&!q.value&&!sorting);
+ document.querySelector('header').classList.toggle('flat',!!b&&!q.value&&!sorting);
  $('back').hidden=!b;if(b||tab!=='home')$('ttl').textContent=b?b.name:tab==='res'?'Resumen':'Metas de ahorro';else $('ttl').innerHTML='Budgo <small>Plan. Track. Go.</small>';
  $('lay').hidden=tab!=='home';if(b){$('lay').textContent='⋮';$('lay').setAttribute('aria-label','Opciones del presupuesto')}else{$('lay').innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>';$('lay').setAttribute('aria-label','Buscar')}$('lay').style.fontSize='22px';$('lay').style.minWidth='44px';document.body.classList.toggle('hasbar',!!b&&layout()==='lista'&&!sorting);document.body.classList.toggle('hasbar2',tab==='home'&&!b&&!q.value);
  $('sbox').hidden=tab!=='home'||(!searchOn&&!q.value);
@@ -946,7 +946,8 @@ function limitSheet(id){const L=S.limits=S.limits||{};
  $('fl').onsubmit=ev=>{ev.preventDefault();const v=gA();if(!isFinite(v)||v<=0)return;L[id||$('lc').value]=v;save();close();render()};
 }
 function renderBudget(b){
- const ft=q.value.trim().toLowerCase(),ents=ft?b.entries.filter(e=>match(e,ft)):b.entries;
+ const ft=q.value.trim().toLowerCase();let ents=ft?b.entries.filter(e=>match(e,ft)):b.entries;
+ if(layout()!=='lista'&&bubSel){if(!b.entries.some(e=>e.t==='o'&&(bubSel==='__'||e.cat===bubSel)))bubSel=null;else{const top=new Set(Object.entries(b.entries.reduce((a,e)=>{if(e.t==='o')a[e.cat]=(a[e.cat]||0)+eff(e);return a},{})).sort((x,y)=>y[1]-x[1]).slice(0,5).map(x=>x[0]));ents=ents.filter(e=>e.t==='o'&&(bubSel==='__'?!top.has(e.cat):e.cat===bubSel))}}
  let body;
  if(layout()==='lista')body=listaHTML(b,ents,ft);
  else if(layout()==='tabla')body=ledgerHTML(b,ents,ft);
@@ -954,7 +955,7 @@ function renderBudget(b){
   body=`<h2>Ingresos <small class="num">${fmt(t.i)}</small></h2><div class="list">${list('i')}</div>${sorting?'':'<div class="add"><button data-new="i">+ Ingreso</button></div>'}
   <h2>Gastos <small class="num">${fmt(t.o)}</small></h2><div class="list">${list('o')}</div>${sorting?'':'<div class="add"><button data-new="o">+ Gasto</button></div>'}
 `}
-  app.innerHTML=`${layout()==='lista'?'':`<section class="sum" id="sumbox">${sumHTML(b)}</section>`}${sorting?'<div class="add"><button id="srt" class="pri" style="background:var(--blue);color:var(--on)">Listo de ordenar</button></div>':''}${body}<div id="catbox">${ft||!showCats?'':catHTML(b)}</div>`;
+  app.innerHTML=`${layout()==='lista'?'':(ft||sorting?'':sunHero(b)+bubbleCard(b)+(bubSel?`<div class="bubf"><b>${esc(bubSel==='__'?'Otros':cat(bubSel)[1])}</b><button type="button" class="mini" id="bubx">Ver todo ✕</button></div>`:''))+`<section class="sum" id="sumbox">${sumHTML(b)}</section>`}${sorting?'<div class="add"><button id="srt" class="pri" style="background:var(--blue);color:var(--on)">Listo de ordenar</button></div>':''}${body}<div id="catbox">${ft||!showCats?'':catHTML(b)}</div>`;
  if($('srt'))$('srt').onclick=()=>{sorting=false;render()};
 }
 function frowHTML(e,bid){const isP=e.part&&e.t==='o',sg=e.t==='i'?'+ ':'− ';
