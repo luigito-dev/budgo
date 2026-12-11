@@ -20,6 +20,7 @@ S = {
   goals: [{ id, name, target, saved, date, color }],
   limits: { [catId]: amount },          // límite por categoría, por período
   layout: 'lista'|'tabla'|'tarjetas', theme, accent, pin (hash), seen, main, sample, ui2,
+  lang: 'es'|'en', setup: 1,             // idioma y si ya pasó la pantalla de primera vez
   retos: [Reto],                         // retos de ahorro (ver Hecho)
   accounts, transfers                    // ya no se muestran (se quitaron de la interfaz); se conservan en los datos
 }
@@ -53,6 +54,10 @@ Entry = { id, t: 'i'|'o', name, amt, paid, star, note, cat, date, time, due,
 - Doble toque en la cantidad de una fila: se edita ahí mismo (`amtEdit()`).
 - Mover con el dedo, como en el planificador: mantener presionado ~0.4 s una fila (vista Lista) o un presupuesto (pantalla principal) y arrastrar (`dg`, `dgStart()`, `dgDrop()`).
 - **Retos de ahorro** en Metas, copiados de Mi Organizador (`S.retos`, `CH_READY`, `chValues()`, `retoForm()`, `retoSheet()`): retos listos o uno propio, marcado en círculos, sobres o lista. Reto = `{ id, name, sub, amount, vals: [n], marked: { i: fecha }, start, freq: 'dia'|'semana'|'quin'|'mes', view, cols, color }`.
+
+- Reto: botón ✕ en cada tarjeta de reto (Metas) para quitarlo, con confirmación y "Deshacer".
+- **Primera vez** (`setup()`): pantalla para escoger idioma y moneda (se cambian luego en Ajustes → Idioma / Moneda).
+- **Inglés**: el código sigue escrito en español; una capa traduce la pantalla cuando `S.lang==='en'` (diccionario `EN`, reglas `RULES` para textos con números, `i18n()` con un MutationObserver). Al añadir un texto nuevo, agrega su traducción a `EN` (o una regla). Fechas con `LOC()`. Los nombres que escribe el usuario no se tocan (salvo si coinciden con una palabra del diccionario). Un elemento con `data-notr` no se traduce.
 
 ## Cambios pendientes
 
