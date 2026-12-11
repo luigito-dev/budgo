@@ -58,6 +58,7 @@ Entry = { id, t: 'i'|'o', name, amt, paid, star, note, cat, date, time, due,
 - Reto: botón ✕ en cada tarjeta de reto (Metas) para quitarlo, con confirmación y "Deshacer".
 - **Primera vez** (`setup()`): pantalla para escoger idioma y moneda (se cambian luego en Ajustes → Idioma / Moneda).
 - **Inglés**: el código sigue escrito en español; una capa traduce la pantalla cuando `S.lang==='en'` (diccionario `EN`, reglas `RULES` para textos con números, `i18n()` con un MutationObserver). Al añadir un texto nuevo, agrega su traducción a `EN` (o una regla). Fechas con `LOC()`. Los nombres que escribe el usuario no se tocan (salvo si coinciden con una palabra del diccionario). Un elemento con `data-notr` no se traduce.
+- **Ajustes sencillos** (como el ejemplo de Luis): `settings()` es una lista de filas (`setRow()`, íconos en `IC`); cada fila abre su pantalla con ‹ (`subSheet()`): `setCur`, `setLang`, `setLook`, `setLayout`, `setData`, `setPin`, `setPriv`, `shareApp`, `setWipe` (ahora pide confirmación).
 
 ## Cambios pendientes
 
