@@ -19,7 +19,7 @@ El dueño (Luis) no es programador: explícale todo en español sencillo, paso a
 ```
 S = {
   cur, curCode,             // símbolo y código de la moneda
-  budgets: [{ id, name, folder, entries: [Entry] }],
+  budgets: [{ id, name, folder, month: 'YYYY-MM', repDone: [ser], entries: [Entry] }],   // month: se escoge al crear
   goals: [{ id, name, target, saved, date, color }],
   limits: { [catId]: amount },          // límite por categoría, por período
   layout: 'lista'|'tabla'|'tarjetas', theme, accent, pin (hash), seen, main, sample, ui2,
@@ -73,6 +73,8 @@ Entry = { id, t: 'i'|'o', name, amt, paid, star, note, cat, date, time, due,
 - **Teclado fijo abajo** (`.np.dock`, como Fudget): no oscurece la pantalla; la clase `html.padopen` esconde el menú y sube la barra de abajo encima del teclado (`--padh`); lo que marcas se ve en el campo; tocar fuera lo cierra sin cambiar. Al escribir texto (teclado del teléfono) la clase `html.kb` esconde el menú y los totales.
 - **Calculadora estilo Fudget** (`.npbox.fud`): una línea fina arriba (título, resultado y cantidad), teclas 7-9 ÷ / 4-6 × / 1-3 − / 0 . +, y abajo Cancelar · C · ⌫ · OK (en la barra de abajo: Cancelar · ⌫ · + Ingreso · − Gasto). Suma con `calc()` (`npVal()`). El doble toque en la moneda se detecta con *click* y la lista ignora toques los primeros 0.45 s (antes el segundo toque escogía una moneda sin querer).
 - **"Se repite" solo dentro del mes** (Luis lo escogió): al guardar algo que se repite, `fillMonth(b,e)` crea las otras veces de ese mismo mes en el mismo presupuesto (misma `ser`); el calendario ya no proyecta a otros meses (`projected()` filtra por el mes del movimiento). Una vez, `fix()` rellena lo que ya existía (`S.repMes`). "Crear siguiente período" sigue copiando lo que se repite al mes nuevo.
+- **Lo que se repite pasa a otros meses (máx. 1 año)**: cada presupuesto tiene `month` (se escoge al crearlo o editarlo; si no tiene, `bMonth()` lo deduce por las fechas). `syncRep(b)` pone en `b` las veces de ese mes de cada serie (`ser`) que empezó hasta 11 meses antes, copiando la última versión anterior (así un cambio "desde marzo" sigue en abril…). `b.repDone` guarda las series ya puestas (si Luis borra una, no vuelve). `syncLater(e)` lo hace en los presupuestos de meses siguientes que ya existen. Al migrar (`S.repSync`), los presupuestos viejos no reciben series viejas.
+- **Cambiar algo que se repite**: `askScope()` pregunta "Solo este" o "Este y los siguientes" (los anteriores no se tocan). Se usa en editar (`entrySheet`) y en el doble toque de la cantidad (`amtEdit`).
 - Ojo: la clase `.srow` es de Resumen; las filas de Ajustes usan `.cfgrow`.
 
 ## Cambios pendientes
