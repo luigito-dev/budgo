@@ -70,6 +70,7 @@ Entry = { id, t: 'i'|'o', name, amt, paid, star, note, cat, date, time, due,
 - **Botón +**: ya no abre el teclado de números solo; se abre al escoger Gasto/Ingreso o al tocar la cantidad. Teclado menos sensible: se abre con *click* (no al apoyar el dedo) e ignora toques durante 0.35 s después de abrir.
 - Categorías nuevas de gastos: Supermercado (`sup`), Fruta (`fru`), Aperitivo (`ape`), Combustible (`gas`), Factura (`fac`), Deporte (`dep`), Digital (`dig`), cada una con su emoji en `EMO` y traducción.
 - Barra de abajo (vista Lista): el teclado de números de `#qiA` trae **Guardar ingreso / Guardar gasto** (opción `choices` de `numPad()`), que guardan al instante con `inlineAdd()`. Los botones de abajo dicen "Guardar…" cuando hay algo escrito (`qiLabels()`).
+- **Teclado fijo abajo** (`.np.dock`, como Fudget): no oscurece la pantalla; la clase `html.padopen` esconde el menú y sube la barra de abajo encima del teclado (`--padh`); lo que marcas se ve en el campo; tocar fuera lo cierra sin cambiar. Al escribir texto (teclado del teléfono) la clase `html.kb` esconde el menú y los totales.
 - Ojo: la clase `.srow` es de Resumen; las filas de Ajustes usan `.cfgrow`.
 
 ## Cambios pendientes

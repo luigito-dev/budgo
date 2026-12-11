@@ -91,6 +91,23 @@ html.native body{-webkit-user-select:none;user-select:none}html.native input,htm
 .npok{width:100%;height:58px;border:0;border-radius:18px;background:var(--blue);color:#fff;font:700 19px Inter,system-ui,sans-serif;cursor:pointer}
 .npok:active{transform:scale(.99)}
 @media (max-height:640px){.npkeys button{height:52px}.npdisp{min-height:60px;padding:10px 16px}}
+/* Teclado fijo abajo (como Fudget) y espacio cuando se abre el teclado del teléfono */
+.np.dock{inset:auto 0 0 0;display:block}
+.np.dock .npbg{display:none}
+.np.dock .npbox{max-width:none;border-radius:20px 20px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px -12px rgba(0,0,0,.35);border-top:1px solid var(--line);animation:up .16s ease-out}
+.np.dock .nphd{display:flex;justify-content:space-between;align-items:center;margin:0 4px 8px;grid-template-columns:none}
+.np.dock .nphd b{text-align:start;font-size:16px}
+.npx{width:36px;height:36px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);font-size:16px;cursor:pointer}
+.np.dock .npdisp{min-height:54px;padding:8px 16px;margin-bottom:4px}
+.np.dock .npcur,.np.dock .npv{font-size:26px}
+.np.dock .npkeys{margin:2px 0 8px}.np.dock .npkeys button{height:52px;font-size:26px}
+.np.dock .npok{height:50px}
+@media (max-height:700px){.np.dock .npkeys button{height:44px}.np.dock .npdisp{min-height:46px}}
+html.padopen nav,html.kb nav{display:none}
+html.padopen .fbar{bottom:var(--padh,300px)!important}html.kb .fbar{bottom:0}
+html.padopen .fbar .fbtns,html.padopen .fbar .fsum,html.kb .fbar .fsum{display:none}
+html.padopen #app{padding-bottom:calc(var(--padh,300px) + 200px)!important}
+html.padopen .fab,html.kb .fab{display:none}
 /* Ajustes sencillos */
 [dir=rtl] .sch,[dir=rtl] .sbk{transform:scaleX(-1)}
 .stt{text-align:center}
@@ -1197,40 +1214,47 @@ function amtEdit(span,b,e){numPad({title:e.name,value:e.amt,onOk:v=>{const n=cal
 let NP=null;
 const NPSEL='input[inputmode="decimal"],input[data-np]';
 const BKSP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>';
-function npDraw(){const v=$('npv');if(!v||!NP)return;v.textContent=NP.x||'0';v.classList.toggle('ph',!NP.x)}
+function npDraw(){const v=$('npv');if(!v||!NP)return;v.textContent=NP.x||'0';v.classList.toggle('ph',!NP.x);if(NP.tg&&!NP.fresh)NP.tg.value=NP.x}
 function npKey(k){if(!NP||Date.now()-NP.t0<350)return;try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}let x=NP.fresh?'':NP.x;
  if(k==='⌫'){x=NP.fresh?'':x.slice(0,-1)}
  else if(k==='.'){if(!x.includes('.'))x=(x||'0')+'.'}
  else{if(/\.\d\d$/.test(x)||x.replace('.','').length>=9)return;x=(x==='0'?'':x)+k}
  NP.fresh=false;NP.x=x;npDraw()}
-function npClose(){const el=$('np');if(el){el.hidden=true;el.innerHTML=''}NP=null;document.removeEventListener('keydown',npKb,true)}
-function npOk(){if(!NP)return;const x=NP.x.replace(/\.$/,''),f=NP.onOk;npClose();f&&f(x)}
+function npClose(keep){if(NP&&NP.tg&&!keep)NP.tg.value=NP.orig;const el=$('np');if(el){el.hidden=true;el.innerHTML=''}NP=null;document.documentElement.classList.remove('padopen');document.removeEventListener('keydown',npKb,true)}
+function npOk(){if(!NP)return;const x=NP.x.replace(/\.$/,''),f=NP.onOk;npClose(1);f&&f(x)}
 function npKb(ev){if(!NP)return;const k=ev.key;
  if(/^\d$/.test(k))npKey(k);else if(k==='.'||k===',')npKey('.');else if(k==='Backspace')npKey('⌫');else if(k==='Enter')npOk();else if(k==='Escape')npClose();else return;
  ev.preventDefault();ev.stopPropagation()}
 function numPad(o){const n=o.value===''||o.value==null?NaN:calc(String(o.value));
- NP={t0:Date.now(),onOk:o.onOk,x:isFinite(n)&&n>0?String(Math.round(n*100)/100):'',fresh:true};
- let el=$('np');if(!el){el=document.createElement('div');el.id='np';el.className='np';document.body.appendChild(el)}
+ NP={t0:Date.now(),tg:o.target||null,orig:o.target?o.target.value:'',onOk:o.onOk,x:isFinite(n)&&n>0?String(Math.round(n*100)/100):'',fresh:true};
+ let el=$('np');if(!el){el=document.createElement('div');el.id='np';el.className='np dock';document.body.appendChild(el)}
  const t=o.title||'Cantidad';
  el.innerHTML=`<div class="npbg" data-npx></div><div class="npbox" role="dialog" aria-modal="true" aria-label="${esc(t)}">
- <div class="nphd"><button type="button" class="npback" data-npx aria-label="Cerrar">${BKSP}</button><b>${esc(t)}</b><span></span></div>
+ <div class="nphd"><b>${esc(t)}</b><button type="button" class="npx" data-npx aria-label="Cerrar">✕</button></div>
  <div class="npdisp" id="npdsp"><span class="npcur">${esc(S.cur)}</span><span class="npbar"></span><span class="npv num" id="npv"></span></div>
  <div class="npkeys">${['1','2','3','4','5','6','7','8','9','.','0','⌫'].map(k=>`<button type="button" data-npk="${k}" aria-label="${k==='⌫'?'Borrar último número':k}">${k==='⌫'?BKSP:k==='.'?'•':k}</button>`).join('')}</div>
  ${o.choices?`<div class="npch">${o.choices.map((c,k)=>`<button type="button" class="npok ${c[1]}" data-npc="${k}">${c[0]}</button>`).join('')}</div>`:'<button type="button" class="npok" id="npok">Confirmar</button>'}</div>`;
  el.hidden=false;npDraw();
+ try{const ae=document.activeElement;if(ae&&ae!==document.body&&isText(ae))ae.blur()}catch(e){}
+ const H=document.documentElement;H.classList.add('padopen');H.style.setProperty('--padh',el.querySelector('.npbox').offsetHeight+'px');
+ if(o.target)setTimeout(()=>{try{const r=o.target.getBoundingClientRect(),top=innerHeight-el.querySelector('.npbox').offsetHeight;if(r.bottom>top-8||r.top<60)o.target.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},60);
  el.querySelectorAll('[data-npx]').forEach(x=>x.onclick=()=>{if(NP&&Date.now()-NP.t0>350)npClose()});
  el.querySelectorAll('[data-npk]').forEach(x=>x.onclick=()=>npKey(x.dataset.npk));
  if($('npok'))$('npok').onclick=()=>{if(NP&&Date.now()-NP.t0>350)npOk()};
- el.querySelectorAll('[data-npc]').forEach(x=>x.onclick=()=>{if(!NP||Date.now()-NP.t0<=350)return;const v=NP.x.replace(/\.$/,'');if(!(+v>0)){const d=$('npdsp');if(d){d.classList.add('shake');setTimeout(()=>d.classList.remove('shake'),400)}return}npClose();o.choices[+x.dataset.npc][2](v)});document.addEventListener('keydown',npKb,true)}
+ el.querySelectorAll('[data-npc]').forEach(x=>x.onclick=()=>{if(!NP||Date.now()-NP.t0<=350)return;const v=NP.x.replace(/\.$/,'');if(!(+v>0)){const d=$('npdsp');if(d){d.classList.add('shake');setTimeout(()=>d.classList.remove('shake'),400)}return}npClose(1);o.choices[+x.dataset.npc][2](v)});document.addEventListener('keydown',npKb,true)}
 function npLabel(t){const l=t.closest('label'),sp=l&&l.querySelector('span');let s=(sp&&sp.textContent)||t.getAttribute('aria-label')||'Cantidad';
  if(t.id==='qai'&&QA)s=QA.t==='i'?'Nuevo ingreso':'Nuevo gasto';
  return s.replace(/\s*\(.*$/,'').replace(/\s*—.*$/,'').trim()||'Cantidad'}
 function npPrep(t){t.dataset.np='1';t.setAttribute('inputmode','none');t.readOnly=true}
-function npFor(t){if(t.id==='qiA'){const n=$('qiN'),nm=n&&n.value.trim();numPad({title:nm||'Cantidad',value:t.value.trim(),onOk:v=>{t.value=v},
+function npFor(t){if(t.id==='qiA'){const n=$('qiN'),nm=n&&n.value.trim();numPad({target:t,title:nm||'Cantidad',value:t.value.trim(),onOk:v=>{t.value=v},
   choices:[['Guardar ingreso','in',v=>{t.value=v;inlineAdd('i')}],['Guardar gasto','out',v=>{t.value=v;inlineAdd('o')}]]});return}
- numPad({title:npLabel(t),value:t.value.trim(),onOk:v=>{t.value=v;t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}))}})}
+ numPad({target:t,title:npLabel(t),value:t.value.trim(),onOk:v=>{t.value=v;t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}))}})}
 document.addEventListener('pointerdown',ev=>{const t=ev.target.closest&&ev.target.closest(NPSEL);if(!t||NP||t.closest('#np'))return;npPrep(t);ev.preventDefault()},true);
 document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest(NPSEL);if(!t||NP||t.closest('#np'))return;ev.preventDefault();npFor(t)},true);
+document.addEventListener('pointerdown',ev=>{if(!NP||Date.now()-NP.t0<350)return;const t=ev.target;if(t.closest&&(t.closest('#np')||t.closest(NPSEL)||t.closest('#cpk')||t.closest('.cur,.qcur,.npcur')))return;npClose()},true);
+const isText=t=>t&&((t.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|range|color|file|date|time)$/.test(t.type)&&!t.matches(NPSEL)&&!t.readOnly)||t.tagName==='TEXTAREA');
+let kbT=0;document.addEventListener('focusin',ev=>{if(isText(ev.target)){clearTimeout(kbT);document.documentElement.classList.add('kb');if(NP)npClose();setTimeout(()=>{try{ev.target.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},350)}});
+document.addEventListener('focusout',ev=>{if(isText(ev.target)){kbT=setTimeout(()=>document.documentElement.classList.remove('kb'),120)}});
 document.addEventListener('focusin',ev=>{const t=ev.target;if(!t.matches||!t.matches(NPSEL))return;npPrep(t);const v=t.value.trim(),n=v?calc(v):0;setTimeout(()=>t.blur(),0);if(!NP&&!(isFinite(n)&&n>0))npFor(t)},true);
 /* ---- doble toque en el símbolo de moneda ($): cambiar la moneda ---- */
 const CURSEL='.cur,.qcur,.npcur';
