@@ -33,7 +33,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 @keyframes fin{from{opacity:0}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 /* Teclado de números */
+.npch{display:grid;grid-template-columns:1fr 1fr;gap:10px}.npch .npok.in{background:#0b7a3e}.npch .npok.out{background:#e0452a}
+.npdisp.shake{animation:shake .35s}
+
 .ic{background:var(--tile)!important;container-type:size}.emo{font-size:64cqh;line-height:1;filter:saturate(1.08)}
 :root{--tile:light-dark(#eef1f7,#232b40)}
 .stbox:has(>.spc){background:none!important;box-shadow:none!important;border:0!important;padding:0!important}
@@ -1097,6 +1101,9 @@ function inlineAdd(t){const n=$('qiN'),a=$('qiA'),name=n?n.value.trim():'',raw=a
  const b=findB(view);if(!b)return;snap((t==='i'?'Ingreso':'Gasto')+' añadido');
  b.entries.push({id:uid(),ser:'',rep:'',t,name:name||(t==='i'?'Ingreso':'Gasto'),amt:v,paid:false,star:false,note:'',cat:defCat(t),due:'',part:false,subs:[],date:today(),acc:''});
  S.sample=false;save();qiFocus=true;render()}
+app.addEventListener('input',ev=>{if(ev.target.id==='qiN'||ev.target.id==='qiA')qiLabels()});
+function qiLabels(){const n=$('qiN'),a=$('qiA'),bi=app.querySelector('[data-qa="i"]'),bo=app.querySelector('[data-qa="o"]');if(!bi||!bo)return;const has=(n&&n.value.trim())||(a&&a.value.trim());
+ bi.textContent=has?'Guardar ingreso':'Añadir ingreso';bo.textContent=has?'Guardar gasto':'Añadir gasto'}
 app.addEventListener('keydown',ev=>{if(ev.target.id==='qiN'&&ev.key==='Enter'){ev.preventDefault();const a=$('qiA');a&&a.focus()}});
 function quickAdd(t,bid,date,name){
  if(!S.budgets.length){const d=new Date();S.budgets.push({id:uid(),name:MESES[d.getMonth()]+' '+d.getFullYear(),entries:[]});save()}
@@ -1207,18 +1214,21 @@ function numPad(o){const n=o.value===''||o.value==null?NaN:calc(String(o.value))
  const t=o.title||'Cantidad';
  el.innerHTML=`<div class="npbg" data-npx></div><div class="npbox" role="dialog" aria-modal="true" aria-label="${esc(t)}">
  <div class="nphd"><button type="button" class="npback" data-npx aria-label="Cerrar">${BKSP}</button><b>${esc(t)}</b><span></span></div>
- <div class="npdisp"><span class="npcur">${esc(S.cur)}</span><span class="npbar"></span><span class="npv num" id="npv"></span></div>
+ <div class="npdisp" id="npdsp"><span class="npcur">${esc(S.cur)}</span><span class="npbar"></span><span class="npv num" id="npv"></span></div>
  <div class="npkeys">${['1','2','3','4','5','6','7','8','9','.','0','⌫'].map(k=>`<button type="button" data-npk="${k}" aria-label="${k==='⌫'?'Borrar último número':k}">${k==='⌫'?BKSP:k==='.'?'•':k}</button>`).join('')}</div>
- <button type="button" class="npok" id="npok">Confirmar</button></div>`;
+ ${o.choices?`<div class="npch">${o.choices.map((c,k)=>`<button type="button" class="npok ${c[1]}" data-npc="${k}">${c[0]}</button>`).join('')}</div>`:'<button type="button" class="npok" id="npok">Confirmar</button>'}</div>`;
  el.hidden=false;npDraw();
  el.querySelectorAll('[data-npx]').forEach(x=>x.onclick=()=>{if(NP&&Date.now()-NP.t0>350)npClose()});
  el.querySelectorAll('[data-npk]').forEach(x=>x.onclick=()=>npKey(x.dataset.npk));
- $('npok').onclick=()=>{if(NP&&Date.now()-NP.t0>350)npOk()};document.addEventListener('keydown',npKb,true)}
+ if($('npok'))$('npok').onclick=()=>{if(NP&&Date.now()-NP.t0>350)npOk()};
+ el.querySelectorAll('[data-npc]').forEach(x=>x.onclick=()=>{if(!NP||Date.now()-NP.t0<=350)return;const v=NP.x.replace(/\.$/,'');if(!(+v>0)){const d=$('npdsp');if(d){d.classList.add('shake');setTimeout(()=>d.classList.remove('shake'),400)}return}npClose();o.choices[+x.dataset.npc][2](v)});document.addEventListener('keydown',npKb,true)}
 function npLabel(t){const l=t.closest('label'),sp=l&&l.querySelector('span');let s=(sp&&sp.textContent)||t.getAttribute('aria-label')||'Cantidad';
  if(t.id==='qai'&&QA)s=QA.t==='i'?'Nuevo ingreso':'Nuevo gasto';
  return s.replace(/\s*\(.*$/,'').replace(/\s*—.*$/,'').trim()||'Cantidad'}
 function npPrep(t){t.dataset.np='1';t.setAttribute('inputmode','none');t.readOnly=true}
-function npFor(t){numPad({title:npLabel(t),value:t.value.trim(),onOk:v=>{t.value=v;t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}))}})}
+function npFor(t){if(t.id==='qiA'){const n=$('qiN'),nm=n&&n.value.trim();numPad({title:nm||'Cantidad',value:t.value.trim(),onOk:v=>{t.value=v},
+  choices:[['Guardar ingreso','in',v=>{t.value=v;inlineAdd('i')}],['Guardar gasto','out',v=>{t.value=v;inlineAdd('o')}]]});return}
+ numPad({title:npLabel(t),value:t.value.trim(),onOk:v=>{t.value=v;t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}))}})}
 document.addEventListener('pointerdown',ev=>{const t=ev.target.closest&&ev.target.closest(NPSEL);if(!t||NP||t.closest('#np'))return;npPrep(t);ev.preventDefault()},true);
 document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest(NPSEL);if(!t||NP||t.closest('#np'))return;ev.preventDefault();npFor(t)},true);
 document.addEventListener('focusin',ev=>{const t=ev.target;if(!t.matches||!t.matches(NPSEL))return;npPrep(t);const v=t.value.trim(),n=v?calc(v):0;setTimeout(()=>t.blur(),0);if(!NP&&!(isFinite(n)&&n>0))npFor(t)},true);
