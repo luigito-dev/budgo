@@ -1,0 +1,9 @@
+{
+  "appId": "com.luismartinez.budgo",
+  "appName": "Budgo",
+  "webDir": "www",
+  "android": { "backgroundColor": "#1240e0" },
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_notify", "iconColor": "#1240e0" }
+  }
+}

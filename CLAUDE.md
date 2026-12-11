@@ -5,7 +5,10 @@ El dueño (Luis) no es programador: explícale todo en español sencillo, paso a
 ## Estructura
 
 - Toda la app está en `index.html`: CSS por secciones, luego HTML, y un solo `<script>` al final envuelto en `{ }`.
-- No usa librerías ni proceso de construcción. Netlify publica la carpeta tal cual.
+- No usa librerías. Netlify publica la carpeta tal cual (versión web).
+- **App de Android (Capacitor, como Mi Organizador)**: `native/build.sh` arma `www/index.html` desde `index.html` (le quita manifest y service worker y le añade Capacitor + `native/native.js`). `.github/workflows/android.yml` fabrica el APK en cada push y lo publica en Releases (`budgo.apk`). La firma usa los secretos `KEYSTORE_B64` y `KEYSTORE_PASSWORD` del repositorio (alias `budgo`); si faltan, se fabrica solo una "prueba" (prerelease, no instalar). **No cambies la llave** o las actualizaciones no se instalan encima.
+- Partes de Android: `android/app/src/main/java/com/luismartinez/budgo/` (`MainActivity`, `BudgoPlugin`: widget, guardar archivos en Descargas, compartir; `BudgoWidget`: widget de balance y próximos pagos). Diseño del widget: `res/layout/widget_budgo.xml`.
+- `native.js` expone `window.NATIVE` (avisos, widget, actualizaciones, archivos). `index.html` expone `window.BUDGO` (S, save, render, goBack, quickAdd, widgetData, tr…).
 - Al publicar un cambio, sube la versión en `sw.js` (`const CACHE = 'budgo-vN'`).
 - No toques `.well-known/assetlinks.json`, `assetlinks.json`, `_redirects` ni `_headers`: son los que dejan que el APK (`com.luismartinez.budgo`) abra sin la barra del navegador.
 
@@ -27,7 +30,7 @@ S = {
 Entry = { id, t: 'i'|'o', name, amt, paid, star, note, cat, date, time, due,
           rep: ''|'w'|'b'|'q'|'m', ser,          // se repite (semanal, cada 2 sem., quincenal, mensual) y su serie
           part, subs: [{ id, amt, note, date }],  // gasto parcial
-          acc }
+          acc, rem: [díasAntes], remH: 'HH:MM' }   // recordatorio 🔔
 ```
 
 ## Funciones principales
@@ -65,7 +68,9 @@ Entry = { id, t: 'i'|'o', name, amt, paid, star, note, cat, date, time, due,
 
 ## Cambios pendientes
 
-5. **Recordatorios con campanita 🔔**, con el **mismo sistema que la app Mi Organizador Personal** (repo `luigito-dev/mi-organizador-personal`):
+(Hecho 11 dic: app con Capacitor, 🔔 recordatorios por movimiento `e.rem` (días antes: 0,1,3,7) y `e.remH` (hora), `remSheet()`, avisos con la app cerrada, widget, botón atrás nativo, aviso de versión nueva.)
+
+5. ~~**Recordatorios con campanita 🔔**~~, con el **mismo sistema que la app Mi Organizador Personal** (repo `luigito-dev/mi-organizador-personal`):
    - un botón 🔔 en cada movimiento (sobre todo gastos con fecha de vencimiento) para escoger cuándo avisar: ver `pickReminders()` en `web/src/ui.js` y el botón `data-qbell` en `web/src/views.js`;
    - avisos que llegan **aunque la app esté cerrada**, con `@capacitor/local-notifications` (ver `web/src/native.js`: `reschedule()`, `ensurePermission()`, canal `recordatorios2`).
 **Para más adelante (Luis dijo que no ahora):** una widget en la pantalla de inicio del teléfono, como la widget "Hoy" de Mi Organizador (`android/app/src/main/java/com/luigito/miorganizador/HoyWidget.java`). Esa sí necesita Capacitor (ver la nota de abajo).

@@ -38,3 +38,16 @@ Los datos se guardan solo en el teléfono de cada persona. No hay cuentas ni ser
 | `.well-known/assetlinks.json`, `assetlinks.json`, `_redirects`, `_headers` | Permiten que el APK abra sin la barra del navegador. **No borrar.** |
 
 Las claves de firma del APK (`signing.keystore` y `signing-key-info.txt`) **no van en este repositorio**. Guárdalas en un lugar seguro.
+
+
+## App de Android (con avisos y widget)
+
+Descárgala en el teléfono: https://github.com/luigito-dev/budgo/releases/latest/download/budgo.apk
+
+1. Si ya tenías el Budgo anterior: **Ajustes → Copia de seguridad → Guardar copia en archivo**, y desinstálalo.
+2. Abre el enlace de arriba, toca el archivo descargado e instálalo (permite "Instalar apps desconocidas" si lo pide).
+3. En Budgo nuevo: **Ajustes → Copia de seguridad → Abrir una copia guardada**.
+4. Widget: mantén el dedo en la pantalla de inicio → **Widgets** → **Budgo**.
+
+Cada cambio que se sube aquí fabrica una versión nueva (pestaña **Actions**). La app avisa cuando hay versión nueva.
+La llave de firma vive en los secretos `KEYSTORE_B64` y `KEYSTORE_PASSWORD` (Settings → Secrets and variables → Actions).

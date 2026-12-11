@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widgetBg">#FFFFFF</color>
+    <color name="widgetTitle">#1240E0</color>
+    <color name="widgetText">#14161A</color>
+    <color name="widgetMuted">#5B6275</color>
+    <color name="widgetGreen">#0B7A3E</color>
+    <color name="widgetRed">#C0262D</color>
+    <string name="widget_desc">Tu balance y los próximos pagos</string>
+</resources>
