@@ -182,7 +182,7 @@ html.circ .ftile{border:0;cursor:pointer;padding:0}
 .icg button.on{box-shadow:0 0 0 2px var(--ink)}
 .tg{display:flex;gap:10px;align-items:center;margin:6px 0;font-size:14px}.tg input{width:20px;height:20px}
 .sico{width:1em;height:1em;display:block}
-.ftile .sico{width:36px;height:36px}.icg .sico{width:36px;height:36px}.emo .sico{width:78cqh;height:78cqh}
+.ftile .sico{width:36px;height:36px}.icg .sico{width:36px;height:36px}.emo .sico{width:1.35em!important;height:1.35em!important;max-width:none!important}
 html.circ .ftile:has(.sico){background:none}
 .icin .sico{display:inline-block;width:18px;height:18px;vertical-align:-4px}
 /* Ajustes sencillos */
@@ -552,6 +552,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important}
 .rgrid button.cur:not(.on){box-shadow:0 0 0 3px color-mix(in srgb,var(--rc) 35%,transparent)}
 .rgrid.sobres button{border-radius:6px;aspect-ratio:1.45;background:linear-gradient(160deg,transparent 48%,color-mix(in srgb,var(--rc) 22%,transparent) 50%,transparent 52%),linear-gradient(200deg,transparent 48%,color-mix(in srgb,var(--rc) 22%,transparent) 50%,transparent 52%),var(--soft)}
 .rgrid.sobres button.on{background:var(--rc)}
+.rgrid:not(.lista) button{flex-direction:column;gap:1px;line-height:1.05}.rgrid .rv{font-weight:700}.rgrid .rdt{font:500 8.5px Inter,sans-serif;opacity:.75;white-space:nowrap;letter-spacing:-.2px}.rgrid.sobres .rdt{font-size:9.5px}.rgrid.dense button{font-size:9px}.rgrid.dense .rdt{font-size:7px;letter-spacing:-.3px}.rgrid button.on .rdt{opacity:.9}
 .rgrid.lista{grid-template-columns:1fr!important}.rgrid.lista button{aspect-ratio:auto;border-radius:12px;justify-content:space-between;padding:0 14px;font-size:14px;min-height:48px}
 .rready{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
 .rready button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:start;min-height:60px;background:var(--bg);border:1px solid var(--line);font-weight:400;padding:8px 14px}
@@ -823,7 +824,7 @@ function toastMsg(msg){$('tmsg').textContent=msg;$('undo').hidden=true;$('toast'
 function snap(msg){undoSnap=JSON.stringify(S);$('tmsg').textContent=msg;$('undo').hidden=false;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)}
 $('undo').onclick=()=>{if(undoSnap){S=JSON.parse(undoSnap);undoSnap=null;fix();save();render()}$('toast').hidden=true};
 
-function padFix(){const f=app.querySelector('.fbar'),n=document.querySelector('nav');if(f&&!document.documentElement.classList.contains('padopen')){app.style.setProperty('padding-bottom',(f.offsetHeight+(n&&!n.hidden?n.offsetHeight:0)+28)+'px','important')}else app.style.removeProperty('padding-bottom')}
+function padFix(){const f=app.querySelector('.fbar,.hbar'),n=document.querySelector('nav'),nh=n&&!n.hidden&&getComputedStyle(n).display!=='none'?n.offsetHeight:0;if(document.documentElement.classList.contains('padopen')&&f){app.style.removeProperty('padding-bottom');return}app.style.setProperty('padding-bottom',((f?f.offsetHeight:0)+nh+28)+'px','important')}
 addEventListener('resize',()=>setTimeout(padFix,60));
 function render(){
  const b=tab==='home'?findB(view):null;if((b&&b.id)!==render.lv){render.lv=b&&b.id;bubSel=null}
@@ -1178,7 +1179,7 @@ function retoSheet(r,keepScroll){const N=r.vals.length,n=Object.keys(r.marked||{
  <div class="mhead" style="margin-bottom:4px"><span><b class="num" style="font-size:22px">${fmt(sv)}</b> <span class="nt">ahorrado de ${fmt(r.amount)}</span></span><span class="num">${n}/${N}</span></div>
  <div class="gbar"><i style="width:${(r.amount?Math.min(100,sv/r.amount*100):0).toFixed(1)}%;background:${esc(r.color)}"></i></div>
  <p class="sample">${esc(r.sub||'')} · Toca ${view==='sobres'?'un sobre':view==='lista'?'una fila':'un círculo'} cuando guardes ese dinero.</p>
- <div class="rgrid ${view}" style="--rc:${esc(r.color)};grid-template-columns:repeat(${cols},minmax(0,1fr))">${r.vals.map((v,i)=>`<button type="button" data-ri="${i}" class="${r.marked[i]?'on':''} ${i===cur?'cur':''}" aria-label="${esc(CH_FREQ[r.freq][2])} ${i+1}: ${esc(fmt(v))}${r.marked[i]?', guardado':''}">${view==='lista'?`<span>${esc(CH_FREQ[r.freq][2])} ${i+1} · ${esc(shortDate(chDate(r,i)))}</span><b class="num">${esc(fmt(v))}</b>`:esc(short$(v))}</button>`).join('')}</div>
+ <div class="rgrid ${view}${cols>=8&&view==='sobres'?' dense':''}" style="--rc:${esc(r.color)};grid-template-columns:repeat(${cols},minmax(0,1fr))">${r.vals.map((v,i)=>`<button type="button" data-ri="${i}" class="${r.marked[i]?'on':''} ${i===cur?'cur':''}" aria-label="${esc(CH_FREQ[r.freq][2])} ${i+1}: ${esc(fmt(v))}${r.marked[i]?', guardado':''}">${view==='lista'?`<span>${esc(CH_FREQ[r.freq][2])} ${i+1} · ${esc(shortDate(chDate(r,i)))}</span><b class="num">${esc(fmt(v))}</b>`:`<b class="rv">${esc(short$(v))}</b><small class="rdt">${esc(shortDate(chDate(r,i)).replace(/\./g,''))}</small>`}</button>`).join('')}</div>
  ${n===N?'<p class="pos" style="text-align:center;font-weight:700">🎉 ¡Reto completado!</p>':`<p class="sample" style="text-align:center">Faltan ${fmt(r.amount-sv)}</p>`}
  <div class="f"><span>Cómo marcarlo</span></div><div class="chips2" id="rvw">${[['circulos','Burbujas'],['sobres','Sobres'],['lista','Lista']].map(([k,l])=>`<button type="button" data-v="${k}" class="${view===k?'on':''}">${l}</button>`).join('')}</div>
  <div class="act"><button type="button" class="del" id="rdel">Quitar reto</button><button type="button" class="pri" id="rok">Listo</button></div>`);

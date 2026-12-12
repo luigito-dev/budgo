@@ -81,6 +81,8 @@ Entry = { id, t: 'i'|'o', name, amt, paid, star, note, cat, date, time, due,
 - **Íconos (12 dic)**: Seguros ☂️ (Luis no quiere escudo ni candado), Teléfono 📱, Digital 💻. `catEmo(id)` usa `S.catIco[id]` si Luis cambió el ícono de la categoría; `entEmo(e)` usa `e.ico` del movimiento. En la vista Burbujas, tocar el emoji de una fila abre `icoSheet()`: cambiar nombre, escoger de `ICOS` (grupos) y opcionalmente usarlo para toda la categoría; la categoría NO cambia.
 - **Íconos dibujados (12 dic)**: además de emojis, un ícono puede ser `svg:<clave>` (círculo azul con documento blanco y una insignia, como la imagen que mandó Luis). Claves en `BADGE`: seg (escudo, el de la categoría Seguros), vida, auto, salud, casa, fac. Siempre pinta íconos con `emoHTML(k)`. Salen en el grupo "Seguros y facturas" de `icoSheet()`.
 - **Filas escondidas detrás de la barra (arreglado 12 dic)**: `padFix()` mide la barra de abajo y el menú y pone el espacio de abajo de `#app` (se llama en `render()`, al abrir/cerrar el teclado de números y al girar).
+- **Espacio abajo en todas las pantallas (12 dic)**: `padFix()` ahora deja espacio para el menú de abajo (y `.fbar` o `.hbar` si existen) en TODAS las pestañas, no solo dentro de un presupuesto (antes en Resumen lo último quedaba detrás del menú).
+- **Retos con fecha en Burbujas y Sobres (12 dic)**: cada círculo o sobre muestra la cantidad (`.rv`) y debajo la fecha en que toca guardar ese dinero (`.rdt`, de `chDate()`), como ya salía en la vista Lista. Sobres de 8+ columnas usan la clase `dense` (letra más pequeña).
 - **Más compacto (12 dic)**: `html{zoom:.9}` y esquinas un poco menos redondas, porque Luis sentía la app "como de juguete, con zoom".
 - Ojo: la clase `.srow` es de Resumen; las filas de Ajustes usan `.cfgrow`.
 
