@@ -546,6 +546,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important}
 .rcard{cursor:pointer}.rct{display:flex;align-items:center;gap:6px}.rx{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;background:var(--soft);color:var(--mute);font-size:14px}
 .rcard .gt{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.rcard .gt b{font:600 17px "Space Grotesk",sans-serif}
 .rgrid.sobres button{font-size:10.5px}
+.res:empty{display:none}.rcd{margin:10px 0 4px}.rcd summary{list-style:none;display:inline-flex;align-items:center;gap:8px;cursor:pointer;padding:8px 14px;border-radius:999px;background:var(--soft);font-weight:600;font-size:14px}.rcd summary::-webkit-details-marker{display:none}.rcd summary i{width:18px;height:18px;border-radius:50%;display:block}.rcd summary b{font-size:11px;opacity:.6;transition:transform .2s}.rcd[open] summary b{transform:rotate(180deg)}.rcd .sw8{margin-top:10px}
 .rgrid{display:grid;gap:8px;margin:14px 0}
 .rgrid button{aspect-ratio:1;border-radius:50%;min-height:0;padding:0;background:var(--soft);font:600 12px "Space Grotesk",sans-serif;color:var(--ink);border:2px solid color-mix(in srgb,var(--rc) 45%,transparent);display:flex;align-items:center;justify-content:center;width:100%}
 .rgrid button.on{background:var(--rc);color:#fff;border-color:var(--rc)}
@@ -1197,7 +1198,7 @@ function retoForm(){let tab='listos',freq='semana',span=12,view='circulos',vari=
   open(`<div class="eh"><button type="button" id="cx" aria-label="Cerrar">✕</button><b>Nuevo reto de ahorro</b><span style="width:44px"></span></div>
   <div class="seg sm" style="max-width:300px"><button type="button" data-tb="listos" class="${tab==='listos'?'on':''}">Retos listos</button><button type="button" data-tb="crear" class="${tab==='crear'?'on':''}">Crear el mío</button></div>
   <input id="rn" class="namei" placeholder="Nombre del reto (opcional), ej. Viaje" value="${esc(name)}" maxlength="40">
-  <div class="f"><span>Color</span></div><div class="sw8" id="rcol">${CH_COLORS.map(c=>`<button type="button" data-c="${c}" class="${c===color?'on':''}" style="background:${c}" aria-label="Color"></button>`).join('')}</div>
+  <details class="rcd" id="rcd"><summary><i id="rcdot" style="background:${color}"></i><span>Color</span><b aria-hidden="true">▾</b></summary><div class="sw8" id="rcol">${CH_COLORS.map(c=>`<button type="button" data-c="${c}" class="${c===color?'on':''}" style="background:${c}" aria-label="Color"></button>`).join('')}</div></details>
   ${tab==='listos'?`<div class="rready">${CH_READY.map((r,i)=>{const t=r.vals().reduce((a,b)=>a+b,0);return`<button type="button" data-rd="${i}"><span><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span><span class="num">${fmt(Math.round(t*100)/100)}</span></button>`}).join('')}</div>`
   :`<div class="f"><span>1. ¿Cuánto quieres ahorrar?</span></div><div class="amtbox" style="margin-bottom:12px"><span class="cur">${esc(S.cur)}</span><input id="ra" inputmode="decimal" value="${A}" aria-label="Cantidad total"></div>
   <div class="f"><span>2. ¿En cuánto tiempo?</span></div><div class="chips2" id="rsp">${CH_SPANS.map(([m,l])=>`<button type="button" data-v="${m}" class="${span===m?'on':''}">${l}</button>`).join('')}</div>
@@ -1208,7 +1209,7 @@ function retoForm(){let tab='listos',freq='semana',span=12,view='circulos',vari=
   <button type="button" class="pri bigb" id="rcreate">Crear mi reto</button>`}`);
   $('cx').onclick=close;
   sh.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{tab=b.dataset.tb;draw()});
-  $('rcol').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{color=b.dataset.c;$('rcol').querySelectorAll('[data-c]').forEach(y=>y.classList.toggle('on',y===b))});
+  $('rcol').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{color=b.dataset.c;$('rcol').querySelectorAll('[data-c]').forEach(y=>y.classList.toggle('on',y===b));$('rcdot').style.background=color;$('rcd').open=false});
   const mk=(o)=>{const r={id:uid(),marked:{},start:today(),color,...o};S.retos.push(r);save();render();retoSheet(r)};
   if(tab==='listos')sh.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>{const R=CH_READY[+b.dataset.rd],v=R.vals(),t=Math.round(v.reduce((a,x)=>a+x,0)*100)/100,nm=$('rn').value.trim();
    mk({name:nm||R.name,sub:R.sub,amount:t,vals:v,freq:R.freq,view:R.view,cols:R.cols})});
@@ -1471,8 +1472,8 @@ app.addEventListener('pointerdown',ev=>{const r=ev.target.closest('.sw');if(!r||
 app.addEventListener('pointermove',ev=>{if(!sw)return;const dx=ev.clientX-sw.x,dy=ev.clientY-sw.y;
  if(!sw.on){if(Math.abs(dy)>14){sw=null;return}if(Math.abs(dx)<14)return;sw.on=true}
  sw.dx=dx;sw.r.style.transition='none';sw.r.style.transform=`translateX(${dx}px)`;
- sw.r.style.background=`color-mix(in srgb,${dx>0?'var(--in)':'var(--out)'} ${Math.min(35,Math.abs(dx)/4)}%,var(--card))`});
-const endSw=()=>{if(!sw)return;const{r,dx,on}=sw;sw=null;r.style.transition='';r.style.transform='';r.style.background='';if(!on)return;
+ const a=Math.abs(dx),pc=a>90?55:Math.min(40,a/2.2);sw.r.style.setProperty('background',`color-mix(in srgb,${dx>0?'var(--in)':'var(--out)'} ${pc}%,var(--card))`,'important')});
+const endSw=()=>{if(!sw)return;const{r,dx,on}=sw;sw=null;r.style.transition='';r.style.transform='';r.style.removeProperty('background');if(!on)return;
  justSwiped=true;setTimeout(()=>justSwiped=false,250);
  const b=findB(r.dataset.b),e=b&&b.entries.find(x=>x.id===r.dataset.id);if(!e)return;
  if(dx>90){e.paid=!e.paid;save();render()}else if(dx<-90){snap('“'+e.name+'” borrado');b.entries=b.entries.filter(x=>x!==e);save();render()}};
@@ -1496,8 +1497,7 @@ const close=()=>{ov.hidden=true;sh.innerHTML=''};
 ov.addEventListener('click',e=>{if(e.target===ov)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});
 
-const amtField=(id,label,val)=>`<label class="f"><span>${label} (${esc(S.cur)}) — puedes sumar, ej. 45+12.50</span><input id="${id}" required inputmode="decimal" autocomplete="off" value="${esc(val)}" placeholder="0.00"></label>
- <div class="ops">${['+','−','×','÷'].map(o=>`<button type="button" data-op="${o}" data-for="${id}" aria-label="Insertar ${o}">${o}</button>`).join('')}</div><div class="res num" id="${id}r"></div>`;
+const amtField=(id,label,val)=>`<label class="f"><span>${label} (${esc(S.cur)})</span><input id="${id}" required inputmode="decimal" autocomplete="off" value="${esc(val)}" placeholder="0.00"></label><div class="res num" id="${id}r"></div>`;
 function wireAmt(id){const inp=$(id),r=$(id+'r');
  const upd=()=>{inp.setCustomValidity('');const v=calc(inp.value);r.textContent=/[+\-*/×÷−]/.test(inp.value.replace(/^-/,''))&&isFinite(v)?'= '+fmt(v):''};
  inp.addEventListener('input',upd);upd();

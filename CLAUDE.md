@@ -83,6 +83,9 @@ Entry = { id, t: 'i'|'o', name, amt, paid, star, note, cat, date, time, due,
 - **Filas escondidas detrás de la barra (arreglado 12 dic)**: `padFix()` mide la barra de abajo y el menú y pone el espacio de abajo de `#app` (se llama en `render()`, al abrir/cerrar el teclado de números y al girar).
 - **Espacio abajo en todas las pantallas (12 dic)**: `padFix()` ahora deja espacio para el menú de abajo (y `.fbar` o `.hbar` si existen) en TODAS las pestañas, no solo dentro de un presupuesto (antes en Resumen lo último quedaba detrás del menú).
 - **Retos con fecha en Burbujas y Sobres (12 dic)**: cada círculo o sobre muestra la cantidad (`.rv`) y debajo la fecha en que toca guardar ese dinero (`.rdt`, de `chDate()`), como ya salía en la vista Lista. Sobres de 8+ columnas usan la clase `dense` (letra más pequeña).
+- **Retos: color escondido (12 dic)**: en `retoForm()` el color está dentro de un `<details class="rcd">` (botón con punto de color); al escoger uno se cierra.
+- **Sin fila + − × ÷ debajo de las cantidades (12 dic)**: Luis veía "dos calculadoras" en Metas. `amtField()` ya no pone la fila `.ops` (el teclado de números ya trae + − × ÷). `.res:empty` se esconde.
+- **Deslizar con colores (12 dic)**: al deslizar una fila se pinta verde (marcar pagado) o rojo (borrar) con `setProperty(...,'important')`, para que se vea también en la vista Burbujas; pasado el punto de acción el color es más fuerte.
 - **Más compacto (12 dic)**: `html{zoom:.9}` y esquinas un poco menos redondas, porque Luis sentía la app "como de juguete, con zoom".
 - Ojo: la clase `.srow` es de Resumen; las filas de Ajustes usan `.cfgrow`.
 
