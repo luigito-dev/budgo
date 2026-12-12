@@ -90,6 +90,11 @@ Entry = { id, t: 'i'|'o', name, amt, paid, star, note, cat, date, time, due,
 - **Ver lo que acabas de añadir (12 dic)**: `inlineAdd()` y `saveQA()` ponen `newId`; al final de `render()` se hace `scrollIntoView({block:'center'})` a esa fila y se resalta (`.newflash`). Si había una burbuja escogida (`bubSel`) de otra categoría, se quita el filtro. Con el teclado de números abierto (`padopen`), `padFix()` suma la altura del teclado (`--padh`) en vez de quitar el espacio.
 - **Categoría correcta al añadir (12 dic)**: en añadir (+), tocar Gasto/Ingreso ya no cambia la categoría escogida si sirve para ese tipo (antes volvía a Comida). Si hay una burbuja escogida (`bubSel`), añadir con + o con la barra de abajo usa esa categoría.
 - **Íconos de psicología (12 dic)**: grupo "Psicología y bienestar" en `ICOS` (🧠 💬 🛋️ 🫂 ❤️‍🩹 …) y el dibujado `svg:psi` (documento con Ψ) en `BADGE`.
+- **Hora del recordatorio con ruedas (12 dic)**: como `pickTime()` de Mi Organizador: `wCol()` (columna que gira) y `timeWheel()` (hora 1–12 : minutos de 5 en 5 · a. m./p. m.) dentro de `remSheet()` (`#rmw`), en vez de `<input type=time>`.
+- **Calendario marca lo pagado (12 dic)**: en `calHTML()` los gastos pagados de un día salen aparte tachados con ✓ (`small.paidv`) y si todo lo del día está pagado el día se pinta verde (`button.pd`).
+- **Línea en blanco como Fudget (12 dic, pedido de Luis)**: al final de la lista (Lista y Burbujas) hay una fila `.nrow` con `#qiN` (Ej. Renta) y `#qiA` (Cantidad). Se quitó la fila de escribir que estaba encima de "Añadir ingreso / Añadir gasto" (los botones siguen y guardan lo escrito con `inlineAdd()`).
+- **Tabla distinta (12 dic)**: con `layout()==='tabla'` se pone `html.xl`: estilo de hoja de cálculo (filas bajas con rayas, columnas con líneas, sin detalles debajo del nombre, casillas cuadradas) y `sumHTML()` da una tira corta (Disponible · Pagado · Por pagar) en vez de la tarjeta grande. Tarjetas queda igual.
+- **Burbujas con estilo lista (12 dic)**: debajo de las burbujas las filas van dentro de una sola caja con líneas finas (como Lista), con el ícono pequeño (34px) que se puede tocar para cambiarlo.
 - **Más compacto (12 dic)**: `html{zoom:.9}` y esquinas un poco menos redondas, porque Luis sentía la app "como de juguete, con zoom".
 - Ojo: la clase `.srow` es de Resumen; las filas de Ajustes usan `.cfgrow`.
 
