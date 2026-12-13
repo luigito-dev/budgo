@@ -96,6 +96,7 @@ Entry = { id, t: 'i'|'o', name, amt, paid, star, note, cat, date, time, due,
 - **Tabla distinta (12 dic)**: con `layout()==='tabla'` se pone `html.xl`: estilo de hoja de cálculo (filas bajas con rayas, columnas con líneas, sin detalles debajo del nombre, casillas cuadradas) y `sumHTML()` da una tira corta (Disponible · Pagado · Por pagar) en vez de la tarjeta grande. Tarjetas queda igual.
 - **Burbujas con estilo lista (12 dic)**: debajo de las burbujas las filas van dentro de una sola caja con líneas finas (como Lista), con el ícono pequeño (34px) que se puede tocar para cambiarlo.
 - **Resumen de abajo también en Burbujas (13 dic)**: se quitó la regla que escondía `.fsum` en `html.circ`; ahora debajo de Añadir ingreso/gasto sale Ingresos · Gastos · Pagado · Por pagar | Disponible (Al final), como Fudget, en Lista y en Burbujas.
+- **Pasar cosas a otro presupuesto (13 dic, Luis pidió las 2)**: (A) en "Agregar presupuesto" (`budgetSheet()` nuevo) sale "¿Traer los ★ de otro presupuesto?" (`#bst`, escoge por defecto el primero que tenga ★); copia los ★ que no se repiten. (B) En el ⋮ de cada fila, "📋 Copiar a otro presupuesto" (`copySheet()`). Ambos usan `copyEntry(e,mes)`: id nuevo, no pagado, sin compras anotadas, sin repetir, fechas movidas al mes del presupuesto (`toMonth()`). "Crear siguiente período" sigue igual.
 - **Más compacto (12 dic)**: `html{zoom:.9}` y esquinas un poco menos redondas, porque Luis sentía la app "como de juguete, con zoom".
 - Ojo: la clase `.srow` es de Resumen; las filas de Ajustes usan `.cfgrow`.
 
