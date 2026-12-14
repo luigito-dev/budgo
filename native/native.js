@@ -9,6 +9,7 @@
   const App = window.capacitorApp.App;
   const Browser = window.capacitorBrowser.Browser;
   const Bg = core.registerPlugin('Budgo');
+  const Cam = core.registerPlugin('Camera');
   const REPO = 'luigito-dev/budgo';
   const APK = 'https://github.com/' + REPO + '/releases/latest/download/budgo.apk';
   const KEY = 'mipresupuesto.v1';
@@ -43,6 +44,7 @@
       try { const r = await Bg.saveFile({name, text, mime: mime || 'application/json'}); toast('Guardado en ' + (r && r.path || 'Descargas')); return 'ok'; }
       catch (e) { return 'no'; }
     },
+    async photo(gallery) { const r = await Cam.getPhoto({resultType: 'base64', source: gallery ? 'PHOTOS' : 'CAMERA', quality: 80, width: 1600, height: 1600, correctOrientation: true, saveToGallery: false}); return r && r.base64String; },
     async readText(b64) { return await Bg.readText({image: b64}); },
     share(text, url) { return Bg.share({text: text + (url ? '\n' + url : ''), title: 'Budgo'}).catch(() => {}); },
 
