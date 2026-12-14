@@ -83,8 +83,15 @@
       try {
         const pend = await LN.getPending();
         if (pend.notifications && pend.notifications.length) await LN.cancel({notifications: pend.notifications.map(n => ({id: n.id}))});
-        const list = this.upcoming(); if (!list.length) return;
+        const bb = B(), remOn = !bb || !bb.avOn || bb.avOn('rem');
+        const list = remOn ? this.upcoming() : [];
+        let nudge = null; try { nudge = bb && bb.coachNudge ? bb.coachNudge() : null; } catch (e) {}
+        if (!list.length && !nudge) return;
         if (!(await this.ensurePermission(true))) return;
+        if (nudge) {
+          const at = new Date(Date.now() + 3 * 864e5); at.setHours(18, 30, 0, 0);
+          try { await LN.schedule({notifications: [{id: 7777, title: 'Budgo', body: nudge, schedule: {at, allowWhileIdle: true}, channelId: 'pagos', smallIcon: 'ic_stat_notify', iconColor: '#1240E0'}]}); } catch (e) {}
+        }
         for (const x of list) {
           try {
             await LN.schedule({notifications: [{
