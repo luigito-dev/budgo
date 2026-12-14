@@ -43,6 +43,7 @@
       try { const r = await Bg.saveFile({name, text, mime: mime || 'application/json'}); toast('Guardado en ' + (r && r.path || 'Descargas')); return 'ok'; }
       catch (e) { return 'no'; }
     },
+    async readText(b64) { return await Bg.readText({image: b64}); },
     share(text, url) { return Bg.share({text: text + (url ? '\n' + url : ''), title: 'Budgo'}).catch(() => {}); },
 
     /* ---- Avisos (llegan aunque la app esté cerrada) ---- */
