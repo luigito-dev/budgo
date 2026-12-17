@@ -1441,8 +1441,7 @@ function sunHero(b){const t=tot(b);return`<div class="sunhero"><div class="sk">D
  <div class="schips"><span class="scu num" title="Ingresos">↑ ${fmt(t.i)}</span><span class="scd num" title="Pagado">✓ ${fmt(t.po)}</span><span class="scp num" title="Por pagar">⏳ ${fmt(t.pend)}</span></div>
  <div class="sfin">Si pagas todo, te quedan <b class="num">${fmt(t.bal)}</b></div>${(()=>{const dd=dailyFor(b);return dd?`<div class="sfin">Gastos diarios − <b class="num">${fmt(dd)}</b> · De verdad te quedan <b class="num">${fmt(t.av-dd)}</b></div>`:''})()}</div>`}
 function bubbleCard(b){const by={};for(const e of b.entries)if(e.t==='o'){const v=eff(e);if(v>0)by[e.cat]=(by[e.cat]||0)+v}
- let rows=Object.entries(by).sort((x,y)=>y[1]-x[1]);if(rows.length>10){const rest=rows.slice(9).reduce((a,x)=>a+x[1],0);rows=[...rows.slice(0,9),['__',rest]]}
- for(const u of S.myCats||[])if(u.t==='o'&&!by[u.id])rows.push([u.id,0]);if(!rows.length)return'';
+ let rows=Object.entries(by).sort((x,y)=>y[1]-x[1]);if(rows.length>10){const rest=rows.slice(9).reduce((a,x)=>a+x[1],0);rows=[...rows.slice(0,9),['__',rest]]}if(!rows.length)return'';
  const mx=Math.sqrt(rows[0][1])||1,COL=['#fbc02d','#ffb4a2','#a5c8ff','#c9b6ff','#7ee0b5','#ffd59e'];
  return`<div class="bubc"><div class="bubh"><b>¿En qué gastaste?</b><span>Toca una burbuja</span></div><div class="bubs">${rows.map(([id,v],k)=>{const d=Math.round((rows.length>7?54:62)+Math.sqrt(v)/mx*(rows.length>7?56:72)),nm=id==='__'?'Más':cat(id)[1];
   return`<button type="button" class="bub ${bubSel===id?'on':''} ${bubSel&&bubSel!==id?'dim':''}" data-bub="${esc(id)}" ${v?'':'data-zero="1"'} style="width:${d}px;height:${d}px;background:${v?COL[k%COL.length]:'transparent'};${v?'':'border:2px dashed var(--line);'}animation-delay:${(k*.7).toFixed(1)}s" aria-label="${esc(nm)}: ${esc(fmt(v))}"><b class="num" style="font-size:${Math.round(13+d/12)}px">${esc(short$(v))}</b><span>${esc(nm)}</span></button>`}).join('')}</div></div>`}
