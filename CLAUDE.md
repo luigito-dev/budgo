@@ -111,10 +111,13 @@ Entry = { id, t: 'i'|'o', name, amt, paid, star, note, cat, date, time, due,
 - **Renombrar categoría en 2 toques (15 dic, Luis pidió menos pasos)**: `catRename(c)` = hoja con un solo campo (ya seleccionado) + Guardar (Enter también guarda). Se abre tocando el chip "🏷️ Categoría ✏️" arriba del menú ⋮ de cada fila (`#m-cat`) o manteniendo presionada una burbuja en Burbujas (se abre al soltar el dedo, para que el mismo toque no la cierre). `icoSheet()` sigue para nombre del gasto + ícono.
 - **Categorías propias (15 dic, pedido de Luis)**: `S.myCats=[{id:'u…',name,t:'o'|'i',color}]` (ícono en `S.catIco[id]`). `cat(id)` también las busca; `syncMyCats()` (al cargar y al crear) las mete en `QCATS[t]` (antes de Otros) y en `DCATS` si son de gasto. Botón "＋ Nueva" (`.ncadd`) al final de cada lista de categorías: añadir (+) `#qanc`, editar `data-ecnew`, `catAfter` `#canc`, Diario `#dync`. Abre `newCatDialog(t,cb)` (ventanita `#ncd` encima de la hoja: nombre + ícono de `ICOS`) y queda escogida. Borrar: en `catRename()` sale "Borrar esta categoría" solo si es propia (`delMyCat`: confirma y pasa lo que tenía a Otros; no borra gastos).
 - **Presupuestos independientes del Diario (15 dic, pedido de Luis)**: cada presupuesto es independiente. Los gastos diarios solo se restan en un presupuesto si tiene `b.dLink=true` (casilla "Conectar con el Diario" `#bdl` en `budgetSheet()`; solo uno por mes, al marcar uno se desmarcan los otros de ese mes). `dailyFor(b)` da 0 si no está conectado; Diario y `coach('daily')` solo usan presupuestos conectados. Por defecto, ninguno está conectado.
+- **Pendiente en naranja (17 dic, idea de Luis, opción A)**: gasto no pagado = fondo naranja clarito, cantidad naranja (`--pend` #e07b00) y etiqueta "⏳ Pendiente" (`.ptag`) en Lista, Burbujas y Tarjetas (Tabla: solo la cantidad naranja). Pagado sigue como antes: nombre tachado con línea roja y cantidad roja.
 - **Más compacto (12 dic)**: `html{zoom:.9}` y esquinas un poco menos redondas, porque Luis sentía la app "como de juguete, con zoom".
 - Ojo: la clase `.srow` es de Resumen; las filas de Ajustes usan `.cfgrow`.
 
 ## Cambios pendientes
+
+**Idea guardada (Luis pidió recordarla, 17 dic) — opción B de colores:** igual que la A pero con rayita de color a la izquierda de cada fila (naranja pendiente / roja pagado), nombre de lo pagado en gris y "✓ Pagado" en verde en vez de la raya roja. Imagen: "Budgo pendiente vs pagado.png". No hacerla hasta que Luis la pida.
 
 (Hecho 11 dic: app con Capacitor, 🔔 recordatorios por movimiento `e.rem` (días antes: 0,1,3,7) y `e.remH` (hora), `remSheet()`, avisos con la app cerrada, widget, botón atrás nativo, aviso de versión nueva.)
 
