@@ -975,7 +975,7 @@ const IC_UP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const IC_DN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6 6 4-4 8 8M15 17h6v-6"/></svg>';
 function spentByCat(b){const m={};for(const e of b.entries)if(e.t==='o')m[e.cat]=(m[e.cat]||0)+eff(e);return m}
 function prevB(b){const m=bMonth(b)||b.month;if(!m)return null;const c=S.budgets.filter(x=>x!==b&&(bMonth(x)||x.month)&&(bMonth(x)||x.month)<m);if(!c.length)return null;const pm=c.map(x=>bMonth(x)||x.month).sort().pop();const same=c.filter(x=>(bMonth(x)||x.month)===pm);return same.find(x=>x.dLink)||same.find(x=>x.limits&&Object.keys(x.limits).length)||same[0]}
-function bLim(b){if(!b)return S.limits=S.limits||{};if(!b.limits){const pv=prevB(b);b.limits={...((pv&&pv.limits)||S.limits||{})}}return b.limits}
+function bLim(b){if(!b)return S.limits=S.limits||{};if(!b.limits)b.limits={};return b.limits}
 function limitsHTML(b){const L=bLim(b),ids=Object.keys(L).filter(k=>L[k]>0),sp=spentByCat(b),pv=prevB(b),ps=pv?spentByCat(pv):null;
  if(!ids.length)return`<h2>Límites por categoría</h2><div class="list"><div class="empty">Ponle un tope a lo que gastas, por ejemplo Comida $400, y Budgo te dirá cuánto te queda.</div></div><div class="add"><button id="nlim">+ Añadir límite</button></div>`;
  let tl=0,ts=0;for(const id of ids){tl+=L[id];ts+=Math.min(sp[id]||0,L[id])}
@@ -1052,7 +1052,7 @@ function limitSheet(id,b){b=b||mainB();const L=bLim(b),pv=b?prevB(b):null,ps=pv?
  <label class="f"><span>Categoría</span><select id="lc" ${id?'disabled':''}>${opts.map(c=>`<option value="${c}" ${c===id?'selected':''}>${esc(cat(c)[1])}</option>`).join('')}</select></label>
  ${amtField('la','Límite para este mes',id?L[id]:'')}
  <div class="limhint" id="lhint"></div>
- <p class="sample">Solo para “${esc(b?b.name:'')}”. Los presupuestos nuevos empiezan con los límites del mes anterior y los puedes cambiar sin tocar este.</p>
+ <p class="sample">Solo para “${esc(b?b.name:'')}”. Cada presupuesto es independiente: los nuevos empiezan sin límites.</p>
  <div class="act">${id?'<button type="button" class="del" id="lx">Quitar límite</button>':''}<button type="button" id="cx">Cancelar</button><button class="pri">Guardar</button></div></form>`);
  const hint=()=>{const c=id||$('lc').value;$('lhint').innerHTML=`${ps?`<div><span>Gastaste en “${esc(pv.name)}”</span><b class="num">${fmt(ps[c]||0)}</b></div>`:''}<div><span>Llevas en “${esc(b.name)}”</span><b class="num">${fmt(cs[c]||0)}</b></div>`};hint();if(!id)$('lc').onchange=hint;
  const gA=wireAmt('la');const back=()=>{if(limBack){const f=limBack;limBack=null;f()}};$('cx').onclick=()=>{close();back()};
@@ -2024,8 +2024,8 @@ function budgetSheet(b){
  <p class="sample" style="margin:-4px 0 10px">Lo que se repite (por ejemplo, el salario) se pone solo en el presupuesto de su mes.</p>
  <div class="tg"><label><input type="checkbox" id="bdl" ${b&&b.dLink?'checked':''}> Conectar con el Diario (restar aquí los gastos diarios de su mes)</label></div>
  <p class="sample" style="margin:-4px 0 10px">Si no lo marcas, este presupuesto queda independiente.</p>
- ${withStar.length?`<label class="f"><span>¿Traer los ★ de otro presupuesto?</span><select id="bst"><option value="">No traer nada</option>${withStar.map((x,k)=>`<option value="${esc(x.id)}" ${k===0?'selected':''}>${esc(x.name)} (${x.entries.filter(e=>e.star&&!e.rep).length} ★)</option>`).join('')}</select></label>`:''}
- ${!b&&clipN()?`<div class="tg"><label><input type="checkbox" id="bclip" checked> 📋 Pegar lo copiado (${clipN()})</label></div>`:''}
+ ${withStar.length?`<label class="f"><span>¿Traer los ★ de otro presupuesto?</span><select id="bst"><option value="">No traer nada</option>${withStar.map((x,k)=>`<option value="${esc(x.id)}" ${''}>${esc(x.name)} (${x.entries.filter(e=>e.star&&!e.rep).length} ★)</option>`).join('')}</select></label>`:''}
+ ${!b&&clipN()?`<div class="tg"><label><input type="checkbox" id="bclip"> 📋 Pegar lo copiado (${clipN()})</label></div>`:''}
  <label class="f"><span>Carpeta (opcional)</span><input id="bf" list="bfl" value="${esc(b?.folder)}" placeholder="Ej. Mensuales, Eventos, Proyectos" autocomplete="off"><datalist id="bfl">${[...new Set(['Mensuales','Eventos','Proyectos',...S.budgets.map(x=>x.folder).filter(Boolean)])].map(f=>`<option value="${esc(f)}">`).join('')}</datalist></label>
  <div class="act">${b?'<button type="button" class="del" id="bx">Borrar presupuesto</button>':''}<button type="button" id="cx">Cancelar</button><button class="pri">Guardar</button></div></form>`);
  $('cx').onclick=close;
