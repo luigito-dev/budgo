@@ -893,7 +893,7 @@ function applyLook(){const r=document.documentElement,t=S.theme||'auto';
  r.style.setProperty('--blue',c);r.style.setProperty('--on',light?'#14161a':'#ffffff');r.style.setProperty('--bink',light?'var(--ink)':c);r.style.setProperty('--onsoft',light?'rgba(255,255,255,.55)':'rgba(255,255,255,.18)');r.classList.toggle('acc-light',light)}
 const layout=()=>S.layout||'lista';const LAYN={lista:'Lista',tabla:'Tabla',tarjetas:'Tarjetas',circulos:'Burbujas'};const isList=()=>layout()==='lista'||layout()==='circulos';
 
-function toastMsg(msg){$('tmsg').textContent=msg;$('undo').hidden=true;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,2500)}
+function toastMsg(msg,ms){$('tmsg').textContent=msg;$('undo').hidden=true;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,ms||2500)}
 function snap(msg){undoSnap=JSON.stringify(S);$('tmsg').textContent=msg;$('undo').hidden=false;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)}
 $('undo').onclick=()=>{if(undoSnap){S=JSON.parse(undoSnap);undoSnap=null;fix();save();render()}$('toast').hidden=true};
 
@@ -1611,7 +1611,7 @@ function retosHTML(){const R=S.retos||[];
   <div class="meta"><span class="num">${fmt(sv)} de ${fmt(r.amount)}</span>${n===N?'<span class="pos">¡Reto completado!</span>':`<span class="num">Faltan ${fmt(r.amount-sv)}</span>`}</div></div>`}).join('')
  :'<div class="list"><div class="empty">Escoge un reto listo, como el de los 100 sobres o el de 52 semanas, o crea el tuyo.</div></div>'}
  <div class="add"><button id="nreto">+ Nuevo reto</button></div>`}
-function retoSheet(r,keepScroll){const N=r.vals.length,n=Object.keys(r.marked||{}).length,sv=chSaved(r),cur=chCur(r),view=r.view||'circulos',cols0=view==='lista'?1:(r.cols||(view==='sobres'?5:7)),cols=view==='lista'?1:view==='sobres'?Math.min(10,Math.max(5,Math.floor(Math.min(innerWidth,560)/48))):Math.min(cols0,Math.max(3,Math.floor(Math.min(innerWidth,560)/62)));
+function retoSheet(r,keepScroll){const N=r.vals.length,n=Object.keys(r.marked||{}).length,sv=chSaved(r),cur=chCur(r),view=r.view||'circulos',cols0=view==='lista'?1:(r.cols||(view==='sobres'?5:7)),cols=view==='lista'?1:view==='sobres'?5:Math.min(cols0,Math.max(3,Math.floor(Math.min(innerWidth,560)/62)));
  open(`<div class="eh"><button type="button" id="cx" aria-label="Cerrar">✕</button><b>${esc(r.name)}</b><span style="width:44px"></span></div>
  <div class="mhead" style="margin-bottom:4px"><span><b class="num" style="font-size:22px">${fmt(sv)}</b> <span class="nt">ahorrado de ${fmt(r.amount)}</span></span><span class="num">${n}/${N}</span></div>
  <div class="gbar"><i style="width:${(r.amount?Math.min(100,sv/r.amount*100):0).toFixed(1)}%;background:${esc(r.color)}"></i></div>
@@ -1624,12 +1624,12 @@ function retoSheet(r,keepScroll){const N=r.vals.length,n=Object.keys(r.marked||{
  if(keepScroll)sh.scrollTop=keepScroll;
  $('cx').onclick=$('rok').onclick=()=>{close();render()};
  $('rvw').querySelectorAll('button').forEach(b=>b.onclick=()=>{r.view=b.dataset.v;r.cols=b.dataset.v==='sobres'?(r.cols&&r.cols>=10?r.cols:5):b.dataset.v==='circulos'?7:1;save();retoSheet(r,sh.scrollTop)});
- let lpHit=false;sh.querySelectorAll('[data-ri]').forEach(b=>{let tm=null;b.addEventListener('pointerdown',()=>{const i=+b.dataset.ri;if(!r.marked[i])return;tm=setTimeout(()=>{lpHit=true;toastMsg('✉️ '+fmt(r.vals[i])+' · '+((r.msgs&&r.msgs[i])||'¡Bien hecho! Un sobre más.'))},550)});['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,()=>clearTimeout(tm)));b.addEventListener('contextmenu',ev=>{ev.preventDefault();const i=+b.dataset.ri;if(!r.marked[i])return;clearTimeout(tm);if(!lpHit){lpHit=true;toastMsg('✉️ '+fmt(r.vals[i])+' · '+((r.msgs&&r.msgs[i])||'¡Bien hecho! Un sobre más.'))}})});
+ let lpHit=false;sh.querySelectorAll('[data-ri]').forEach(b=>{let tm=null;b.addEventListener('pointerdown',()=>{const i=+b.dataset.ri;if(!r.marked[i])return;tm=setTimeout(()=>{lpHit=true;toastMsg('✉️ '+fmt(r.vals[i])+' · '+((r.msgs&&r.msgs[i])||'¡Bien hecho! Un sobre más.'),11000)},550)});['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,()=>clearTimeout(tm)));b.addEventListener('contextmenu',ev=>{ev.preventDefault();const i=+b.dataset.ri;if(!r.marked[i])return;clearTimeout(tm);if(!lpHit){lpHit=true;toastMsg('✉️ '+fmt(r.vals[i])+' · '+((r.msgs&&r.msgs[i])||'¡Bien hecho! Un sobre más.'),11000)}})});
  sh.querySelectorAll('[data-ri]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ri,st=sh.scrollTop;
   if(lpHit){lpHit=false;return}
   r.msgs=r.msgs||{};
   if(r.marked[i]){delete r.marked[i];delete r.msgs[i]}else{r.marked[i]=today();const k=Object.keys(r.marked).length;const m=MSG_SOBRE[Math.floor(Math.random()*MSG_SOBRE.length)];r.msgs[i]=m;r.last=i;
-   toastMsg(k===N?'🎉 '+MSG_RETO[Math.floor(Math.random()*MSG_RETO.length)]:(view==='sobres'?m:'+'+fmt(r.vals[i])+' en el reto'));if(k<N)coach('reto',{r},1900)}
+   if(k===N)toastMsg('🎉 '+MSG_RETO[Math.floor(Math.random()*MSG_RETO.length)],11000);else{toastMsg('✉️ '+m,11000);coach('reto',{r},11500)}}
   save();retoSheet(r,st)});
  $('rdel').onclick=()=>{snap('Reto quitado');S.retos=S.retos.filter(x=>x!==r);save();close();render()};
 }
