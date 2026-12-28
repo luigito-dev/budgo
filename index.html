@@ -1611,7 +1611,7 @@ function retosHTML(){const R=S.retos||[];
   <div class="meta"><span class="num">${fmt(sv)} de ${fmt(r.amount)}</span>${n===N?'<span class="pos">¡Reto completado!</span>':`<span class="num">Faltan ${fmt(r.amount-sv)}</span>`}</div></div>`}).join('')
  :'<div class="list"><div class="empty">Escoge un reto listo, como el de los 100 sobres o el de 52 semanas, o crea el tuyo.</div></div>'}
  <div class="add"><button id="nreto">+ Nuevo reto</button></div>`}
-function retoSheet(r,keepScroll){const N=r.vals.length,n=Object.keys(r.marked||{}).length,sv=chSaved(r),cur=chCur(r),view=r.view||'circulos',cols0=view==='lista'?1:(r.cols||(view==='sobres'?5:7)),cols=view==='lista'?1:Math.min(cols0,Math.max(3,Math.floor(Math.min(innerWidth,560)/(view==='sobres'?48:62))));
+function retoSheet(r,keepScroll){const N=r.vals.length,n=Object.keys(r.marked||{}).length,sv=chSaved(r),cur=chCur(r),view=r.view||'circulos',cols0=view==='lista'?1:(r.cols||(view==='sobres'?5:7)),cols=view==='lista'?1:view==='sobres'?Math.min(10,Math.max(5,Math.floor(Math.min(innerWidth,560)/48))):Math.min(cols0,Math.max(3,Math.floor(Math.min(innerWidth,560)/62)));
  open(`<div class="eh"><button type="button" id="cx" aria-label="Cerrar">✕</button><b>${esc(r.name)}</b><span style="width:44px"></span></div>
  <div class="mhead" style="margin-bottom:4px"><span><b class="num" style="font-size:22px">${fmt(sv)}</b> <span class="nt">ahorrado de ${fmt(r.amount)}</span></span><span class="num">${n}/${N}</span></div>
  <div class="gbar"><i style="width:${(r.amount?Math.min(100,sv/r.amount*100):0).toFixed(1)}%;background:${esc(r.color)}"></i></div>
